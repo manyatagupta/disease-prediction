@@ -278,3 +278,30 @@ def download_report_pdf(request, prediction_id):
     else:
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
+
+@login_required
+def export_history_csv(request):
+    """
+    Exports the user's complete health assessment history as a downloadable CSV.
+    """
+    history_items = PredictionHistory.objects.filter(user=request.user).order_by('-date')
+    
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    filename = f"MediPredict_Health_History_{request.user.username}_{timezone.now().strftime('%Y%m%d')}.csv"
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Record ID', 'Assessment Date', 'Predicted Condition', 'Confidence (%)', 'Reported Symptoms', 'User Feedback'])
+
+    for item in history_items:
+        feedback_status = "Helpful" if item.is_helpful is True else ("Needs Work" if item.is_helpful is False else "No Feedback")
+        writer.writerow([
+            f"MP-{item.id:06d}",
+            item.date.strftime("%Y-%m-%d %H:%M:%S"),
+            item.predicted_disease,
+            f"{item.confidence:.2f}",
+            item.symptoms_selected,
+            feedback_status
+        ])
+
+    return response
