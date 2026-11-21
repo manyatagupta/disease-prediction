@@ -1,17 +1,20 @@
 import os
 import re
+import csv
 import json
+from datetime import timedelta
 from collections import Counter
 import joblib
 import pandas as pd
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 from .models import Disease, Symptom, PredictionHistory
 from django.conf import settings
 from .apps import PredictorConfig
 from django.core.paginator import Paginator
-from django.db.models import Count, Avg
+from django.db.models import Count, Avg, Q
 from django.http import JsonResponse, HttpResponse
 from .pdf_generator import generate_prediction_pdf
 
@@ -22,6 +25,7 @@ def home_view(request):
 def history_view(request):
     base_history = PredictionHistory.objects.filter(user=request.user)
     
+    # Global summary metrics for this user
     total_predictions = base_history.count()
     avg_conf = base_history.aggregate(Avg('confidence'))['confidence__avg']
     avg_confidence = round(avg_conf, 1) if avg_conf else 0.0
@@ -33,7 +37,7 @@ def history_view(request):
     highest_confidence_record = base_history.order_by('-confidence').first()
     highest_confidence = round(highest_confidence_record.confidence, 1) if highest_confidence_record else 0.0
 
-    # Analytics: Chronological trend data
+    # Analytics: Chronological trend data (up to last 15 assessments)
     trend_qs = base_history.order_by('date')
     if trend_qs.count() > 15:
         trend_qs = trend_qs[trend_qs.count() - 15:]
@@ -59,18 +63,64 @@ def history_view(request):
     dist_labels = [d['predicted_disease'] for d in disease_counts]
     dist_counts = [d['count'] for d in disease_counts]
 
+    # Search and Filter on history list
+    filtered_history = base_history
+    
+    search_query = request.GET.get('search', '').strip()
+    if search_query:
+        filtered_history = filtered_history.filter(
+            Q(predicted_disease__icontains=search_query) |
+            Q(symptoms_selected__icontains=search_query)
+        )
+
+    timeframe = request.GET.get('timeframe', 'all')
+    now = timezone.now()
+    if timeframe == '7d':
+        filtered_history = filtered_history.filter(date__gte=now - timedelta(days=7))
+    elif timeframe == '30d':
+        filtered_history = filtered_history.filter(date__gte=now - timedelta(days=30))
+    elif timeframe == '90d':
+        filtered_history = filtered_history.filter(date__gte=now - timedelta(days=90))
+
+    confidence_filter = request.GET.get('confidence', 'all')
+    if confidence_filter == 'high':
+        filtered_history = filtered_history.filter(confidence__gte=80)
+    elif confidence_filter == 'moderate':
+        filtered_history = filtered_history.filter(confidence__gte=50, confidence__lt=80)
+    elif confidence_filter == 'low':
+        filtered_history = filtered_history.filter(confidence__lt=50)
+
+    sort_order = request.GET.get('sort', 'newest')
+    if sort_order == 'oldest':
+        filtered_history = filtered_history.order_by('date')
+    elif sort_order == 'confidence_high':
+        filtered_history = filtered_history.order_by('-confidence')
+    elif sort_order == 'confidence_low':
+        filtered_history = filtered_history.order_by('confidence')
+    else:
+        filtered_history = filtered_history.order_by('-date')
+
     # Pagination
-    paginator = Paginator(base_history.order_by('-date'), 10)
+    paginator = Paginator(filtered_history, 10)
     page_number = request.GET.get('page')
     history_page = paginator.get_page(page_number)
+
+    active_filters = (1 if search_query else 0) + (1 if timeframe != 'all' else 0) + (1 if confidence_filter != 'all' else 0) + (1 if sort_order != 'newest' else 0)
 
     context = {
         'history': history_page,
         'total_predictions': total_predictions,
+        'filtered_count': filtered_history.count(),
         'most_frequent_disease': most_frequent_disease,
         'most_frequent_count': most_frequent_count,
         'avg_confidence': avg_confidence,
         'highest_confidence': highest_confidence,
+        'search_query': search_query,
+        'timeframe': timeframe,
+        'confidence_filter': confidence_filter,
+        'sort_order': sort_order,
+        'active_filters': active_filters,
+        # Chart JSON data
         'trend_labels_json': json.dumps(trend_labels),
         'trend_scores_json': json.dumps(trend_scores),
         'trend_diseases_json': json.dumps(trend_diseases),
@@ -81,6 +131,7 @@ def history_view(request):
     }
     return render(request, 'predictor/history.html', context)
 
+@login_required
 def delete_history_item(request, item_id):
     if request.method == 'POST':
         item = PredictionHistory.objects.filter(id=item_id, user=request.user).first()
