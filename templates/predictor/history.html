@@ -163,58 +163,191 @@
     </div>
     {% endif %}
 
-<div class="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/40 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] rounded-3xl overflow-hidden shadow-sm dark:shadow-xl transition-colors" data-aos="fade-up" data-aos-delay="400">
-        {% if history %}
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider transition-colors">
-                        <th class="p-6 font-semibold">Date</th>
-                        <th class="p-6 font-semibold">Symptoms Selected</th>
-                        <th class="p-6 font-semibold">Predicted Disease</th>
-                        <th class="p-6 font-semibold">Confidence</th>
-                        <th class="p-6 font-semibold text-right">Action</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm transition-colors">
-                    {% for item in history %}
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                        <td class="p-6 text-slate-500 dark:text-slate-400 whitespace-nowrap transition-colors">{{ item.date|date:"M d, Y H:i" }}</td>
-                        <td class="p-6 text-slate-700 dark:text-slate-300 max-w-xs truncate transition-colors" title="{{ item.symptoms_selected }}">
-                            {{ item.symptoms_selected }}
-                        </td>
-                        <td class="p-6">
-                            <span class="font-bold text-slate-900 dark:text-white transition-colors">{{ item.predicted_disease }}</span>
-                        </td>
-                        <td class="p-6">
-                            <div class="flex items-center gap-2">
-                                <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold rounded-lg border border-emerald-200 dark:border-emerald-500/20 transition-colors">
-                                    {{ item.confidence|floatformat:1 }}%
-                                </span>
-                            </div>
-                        </td>
-                        <td class="p-6 text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                <a href="{% url 'predictor:download_report' item.id %}" class="p-2 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors" title="Download Clinical PDF Report">
-                                    <i class="fa-solid fa-file-pdf text-lg"></i>
-                                </a>
-                                <button class="p-2 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ask AI Doctor" onclick="window.openAIChat('Tell me about {{ item.predicted_disease }} and the symptoms: {{ item.symptoms_selected }}')">
-                                    <i class="fa-solid fa-comment-medical text-lg"></i>
-                                </button>
-                                <form action="{% url 'predictor:delete_history_item' item.id %}" method="POST" class="inline" onsubmit="return confirm('Delete this record?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="p-2 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 transition-colors" title="Delete Record">
-                                        <i class="fa-solid fa-trash-can text-lg"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <!-- Filter, Search & History Ledger Section -->
+    <div class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-black text-premium-900 dark:text-white tracking-tight">Clinical Assessment Ledger</h2>
+                <p class="text-sm text-premium-500 font-medium">Search, filter, and review your historical medical reports.</p>
+            </div>
+            
+            {% if active_filters > 0 %}
+            <a href="{% url 'predictor:history' %}" class="px-4 py-2 rounded-xl bg-premium-100 dark:bg-premium-800 text-premium-700 dark:text-premium-300 text-xs font-bold hover:bg-premium-200 dark:hover:bg-premium-700 transition-colors flex items-center gap-2 self-start md:self-auto">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Clear {{ active_filters }} Active Filter{{ active_filters|pluralize }}
+            </a>
+            {% endif %}
         </div>
-        {% endif %}
+
+        <!-- Filter Controls Bar -->
+        <form method="GET" action="{% url 'predictor:history' %}" class="glass-panel p-5 rounded-[2rem] border border-white/50 dark:border-white/10 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            <!-- Search Query -->
+            <div class="lg:col-span-4 relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-premium-400"></i>
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search condition or symptom..." 
+                       class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/70 dark:bg-premium-900/60 border border-premium-200 dark:border-premium-700 text-premium-900 dark:text-white placeholder-premium-400 text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo">
+            </div>
+
+            <!-- Timeframe Filter -->
+            <div class="lg:col-span-3">
+                <select name="timeframe" onchange="this.form.submit()" 
+                        class="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-premium-900/60 border border-premium-200 dark:border-premium-700 text-premium-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo">
+                    <option value="all" {% if timeframe == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="7d" {% if timeframe == '7d' %}selected{% endif %}>Past 7 Days</option>
+                    <option value="30d" {% if timeframe == '30d' %}selected{% endif %}>Past 30 Days</option>
+                    <option value="90d" {% if timeframe == '90d' %}selected{% endif %}>Past 90 Days</option>
+                </select>
+            </div>
+
+            <!-- Confidence Tier Filter -->
+            <div class="lg:col-span-3">
+                <select name="confidence" onchange="this.form.submit()" 
+                        class="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-premium-900/60 border border-premium-200 dark:border-premium-700 text-premium-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo">
+                    <option value="all" {% if confidence_filter == 'all' %}selected{% endif %}>All Confidence Tiers</option>
+                    <option value="high" {% if confidence_filter == 'high' %}selected{% endif %}>High (>= 80%)</option>
+                    <option value="moderate" {% if confidence_filter == 'moderate' %}selected{% endif %}>Moderate (50 - 79%)</option>
+                    <option value="low" {% if confidence_filter == 'low' %}selected{% endif %}>Low (< 50%)</option>
+                </select>
+            </div>
+
+            <!-- Sort By -->
+            <div class="lg:col-span-2">
+                <select name="sort" onchange="this.form.submit()" 
+                        class="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-premium-900/60 border border-premium-200 dark:border-premium-700 text-premium-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo">
+                    <option value="newest" {% if sort_order == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if sort_order == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="confidence_high" {% if sort_order == 'confidence_high' %}selected{% endif %}>Highest Match</option>
+                    <option value="confidence_low" {% if sort_order == 'confidence_low' %}selected{% endif %}>Lowest Match</option>
+                </select>
+            </div>
+        </form>
+
+        <!-- Records Table Card -->
+        <div class="glass-panel border border-white/50 dark:border-white/10 rounded-[2.5rem] overflow-hidden shadow-premium">
+            {% if history %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 dark:bg-premium-900/80 border-b border-premium-200/50 dark:border-premium-800 text-premium-500 dark:text-premium-400 text-xs uppercase tracking-wider font-black">
+                            <th class="p-6">Evaluation Ref</th>
+                            <th class="p-6">Date & Time</th>
+                            <th class="p-6">Diagnosed Condition</th>
+                            <th class="p-6">Selected Symptoms</th>
+                            <th class="p-6">Match Score</th>
+                            <th class="p-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-premium-100 dark:divide-premium-800 text-sm">
+                        {% for item in history %}
+                        <tr class="hover:bg-slate-50/60 dark:hover:bg-premium-800/30 transition-colors group">
+                            <td class="p-6 whitespace-nowrap">
+                                <span class="px-3 py-1 bg-premium-100 dark:bg-premium-800 text-premium-800 dark:text-premium-200 font-mono text-xs font-bold rounded-lg border border-premium-200 dark:border-premium-700">
+                                    MP-{{ item.id|stringformat:"06d" }}
+                                </span>
+                            </td>
+                            <td class="p-6 text-premium-600 dark:text-premium-400 whitespace-nowrap font-medium">
+                                {{ item.date|date:"M d, Y" }}<br/>
+                                <span class="text-xs text-premium-400">{{ item.date|date:"h:i A" }}</span>
+                            </td>
+                            <td class="p-6">
+                                <div class="font-black text-premium-900 dark:text-white text-base">
+                                    {{ item.predicted_disease|title }}
+                                </div>
+                            </td>
+                            <td class="p-6 max-w-xs truncate" title="{{ item.symptoms_selected }}">
+                                <span class="text-premium-600 dark:text-premium-300 font-medium">
+                                    {{ item.symptoms_selected }}
+                                </span>
+                            </td>
+                            <td class="p-6 whitespace-nowrap">
+                                {% if item.confidence >= 80 %}
+                                <span class="px-3.5 py-1.5 bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-black text-xs rounded-xl border border-emerald-200 dark:border-emerald-500/20">
+                                    {{ item.confidence|floatformat:1 }}% High
+                                </span>
+                                {% elif item.confidence >= 50 %}
+                                <span class="px-3.5 py-1.5 bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 font-black text-xs rounded-xl border border-amber-200 dark:border-amber-500/20">
+                                    {{ item.confidence|floatformat:1 }}% Mod
+                                </span>
+                                {% else %}
+                                <span class="px-3.5 py-1.5 bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 font-black text-xs rounded-xl border border-rose-200 dark:border-rose-500/20">
+                                    {{ item.confidence|floatformat:1 }}% Low
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="p-6 text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-2">
+                                    <!-- PDF Report Download Button -->
+                                    <a href="{% url 'predictor:download_report' item.id %}" 
+                                       class="p-2.5 rounded-xl bg-white dark:bg-premium-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-premium-200 dark:border-premium-700 shadow-sm transition-all hover:scale-105" 
+                                       title="Download Official Clinical PDF Report">
+                                        <i class="fa-solid fa-file-pdf text-base"></i>
+                                    </a>
+                                    
+                                    <!-- Consult AI Doctor Button -->
+                                    <button class="p-2.5 rounded-xl bg-white dark:bg-premium-800 text-accent-indigo dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-accent-indigo/20 border border-premium-200 dark:border-premium-700 shadow-sm transition-all hover:scale-105" 
+                                            title="Discuss diagnosis with Grok AI" 
+                                            onclick="window.openAIChat('I have a previous assessment for **{{ item.predicted_disease }}** (Confidence: {{ item.confidence|floatformat:1 }}%) with reported symptoms: {{ item.symptoms_selected }}. Can you provide clinical recommendations and questions for my doctor?')">
+                                        <i class="fa-solid fa-comment-medical text-base"></i>
+                                    </button>
+                                    
+                                    <!-- Delete Record Form -->
+                                    <form action="{% url 'predictor:delete_history_item' item.id %}" method="POST" class="inline" onsubmit="return confirm('Delete this assessment record?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="p-2.5 rounded-xl bg-white dark:bg-premium-800 text-premium-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 border border-premium-200 dark:border-premium-700 shadow-sm transition-all hover:scale-105" title="Delete Record">
+                                            <i class="fa-solid fa-trash-can text-base"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            {% if history.has_other_pages %}
+            <div class="px-6 py-5 border-t border-premium-200/50 dark:border-premium-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-sm text-premium-500 font-medium">
+                    Showing records <span class="font-bold text-premium-900 dark:text-white">{{ history.start_index }}</span> to <span class="font-bold text-premium-900 dark:text-white">{{ history.end_index }}</span> of <span class="font-bold text-premium-900 dark:text-white">{{ filtered_count }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    {% if history.has_previous %}
+                    <a href="?page={{ history.previous_page_number }}&search={{ search_query }}&timeframe={{ timeframe }}&confidence={{ confidence_filter }}&sort={{ sort_order }}" 
+                       class="px-4 py-2 text-sm bg-white dark:bg-premium-800 text-premium-700 dark:text-premium-300 font-bold rounded-xl border border-premium-200 dark:border-premium-700 hover:bg-premium-50 dark:hover:bg-premium-700 transition-colors">
+                        <i class="fa-solid fa-chevron-left mr-1 text-xs"></i> Previous
+                    </a>
+                    {% endif %}
+                    
+                    <span class="px-4 py-2 text-xs font-black bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 rounded-xl border border-accent-indigo/20">
+                        Page {{ history.number }} of {{ history.paginator.num_pages }}
+                    </span>
+
+                    {% if history.has_next %}
+                    <a href="?page={{ history.next_page_number }}&search={{ search_query }}&timeframe={{ timeframe }}&confidence={{ confidence_filter }}&sort={{ sort_order }}" 
+                       class="px-4 py-2 text-sm bg-white dark:bg-premium-800 text-premium-700 dark:text-premium-300 font-bold rounded-xl border border-premium-200 dark:border-premium-700 hover:bg-premium-50 dark:hover:bg-premium-700 transition-colors">
+                        Next <i class="fa-solid fa-chevron-right ml-1 text-xs"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Empty Search Results State -->
+            <div class="text-center py-20 px-6">
+                <div class="w-20 h-20 rounded-full bg-premium-100 dark:bg-premium-800/50 flex items-center justify-center text-premium-400 text-3xl mx-auto mb-4">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h3 class="text-xl font-bold text-premium-900 dark:text-white mb-2">No Matching Records Found</h3>
+                <p class="text-premium-500 max-w-sm mx-auto mb-6 text-sm">
+                    No clinical assessment matches your current search or filter criteria.
+                </p>
+                <a href="{% url 'predictor:history' %}" class="px-6 py-2.5 rounded-xl bg-accent-indigo text-white font-bold text-sm shadow-md hover:bg-blue-600 transition-colors inline-flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reset All Filters
+                </a>
+            </div>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock dashboard_content %}
