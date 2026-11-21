@@ -14,4 +14,5 @@ urlpatterns = [
     path('ai/analyze/', ai_views.analyze_report, name='analyze_report'),
     path('submit-feedback/', views.submit_feedback, name='submit_feedback'),
     path('report/<int:prediction_id>/pdf/', views.download_report_pdf, name='download_report'),
+    path('history/export/csv/', views.export_history_csv, name='export_history_csv'),
 ]
