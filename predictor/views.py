@@ -1,5 +1,7 @@
 import os
 import re
+import json
+from collections import Counter
 import joblib
 import pandas as pd
 from django.shortcuts import render, redirect, get_object_or_404
@@ -18,33 +20,67 @@ def home_view(request):
 
 @login_required
 def history_view(request):
-    all_history = PredictionHistory.objects.filter(user=request.user).order_by('-date')
+    base_history = PredictionHistory.objects.filter(user=request.user)
     
-    # Summary stats
-    total_predictions = all_history.count()
-    
-    most_frequent = None
-    if total_predictions > 0:
-        most_frequent_data = all_history.values('predicted_disease').annotate(count=Count('predicted_disease')).order_by('-count').first()
-        most_frequent = most_frequent_data['predicted_disease'] if most_frequent_data else None
-        
-    avg_conf = all_history.aggregate(Avg('confidence'))['confidence__avg']
+    total_predictions = base_history.count()
+    avg_conf = base_history.aggregate(Avg('confidence'))['confidence__avg']
     avg_confidence = round(avg_conf, 1) if avg_conf else 0.0
+    
+    most_frequent_record = base_history.values('predicted_disease').annotate(count=Count('id')).order_by('-count').first()
+    most_frequent_disease = most_frequent_record['predicted_disease'] if most_frequent_record else None
+    most_frequent_count = most_frequent_record['count'] if most_frequent_record else 0
+
+    highest_confidence_record = base_history.order_by('-confidence').first()
+    highest_confidence = round(highest_confidence_record.confidence, 1) if highest_confidence_record else 0.0
+
+    # Analytics: Chronological trend data
+    trend_qs = base_history.order_by('date')
+    if trend_qs.count() > 15:
+        trend_qs = trend_qs[trend_qs.count() - 15:]
+    
+    trend_labels = [item.date.strftime('%b %d') for item in trend_qs]
+    trend_scores = [round(item.confidence, 1) for item in trend_qs]
+    trend_diseases = [item.predicted_disease for item in trend_qs]
+
+    # Analytics: Symptom frequency distribution
+    symptom_counter = Counter()
+    for item in base_history:
+        for s in item.symptoms_selected.split(','):
+            clean_s = s.strip().title()
+            if clean_s:
+                symptom_counter[clean_s] += 1
+    
+    top_symptoms_data = symptom_counter.most_common(6)
+    top_symptom_labels = [item[0] for item in top_symptoms_data]
+    top_symptom_counts = [item[1] for item in top_symptoms_data]
+
+    # Analytics: Condition category distribution
+    disease_counts = base_history.values('predicted_disease').annotate(count=Count('id')).order_by('-count')[:5]
+    dist_labels = [d['predicted_disease'] for d in disease_counts]
+    dist_counts = [d['count'] for d in disease_counts]
 
     # Pagination
-    paginator = Paginator(all_history, 10) # 10 items per page
+    paginator = Paginator(base_history.order_by('-date'), 10)
     page_number = request.GET.get('page')
     history_page = paginator.get_page(page_number)
 
     context = {
         'history': history_page,
         'total_predictions': total_predictions,
-        'most_frequent_disease': most_frequent,
-        'avg_confidence': avg_confidence
+        'most_frequent_disease': most_frequent_disease,
+        'most_frequent_count': most_frequent_count,
+        'avg_confidence': avg_confidence,
+        'highest_confidence': highest_confidence,
+        'trend_labels_json': json.dumps(trend_labels),
+        'trend_scores_json': json.dumps(trend_scores),
+        'trend_diseases_json': json.dumps(trend_diseases),
+        'top_symptom_labels_json': json.dumps(top_symptom_labels),
+        'top_symptom_counts_json': json.dumps(top_symptom_counts),
+        'dist_labels_json': json.dumps(dist_labels),
+        'dist_counts_json': json.dumps(dist_counts),
     }
     return render(request, 'predictor/history.html', context)
 
-@login_required
 def delete_history_item(request, item_id):
     if request.method == 'POST':
         item = PredictionHistory.objects.filter(id=item_id, user=request.user).first()
