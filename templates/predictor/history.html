@@ -1,48 +1,169 @@
 {% extends 'base.html' %}
 
-{% block title %}Prediction History - MediPredict AI{% endblock %}
+{% block title %}Health Analytics & History - MediPredict AI{% endblock %}
 
 {% block dashboard_content %}
-<div class="max-w-7xl mx-auto" data-aos="fade-up">
+<div class="max-w-7xl mx-auto space-y-10 animate-fade-in-down" data-aos="fade-up">
     
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-            <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2 transition-colors">Your History</h1>
-            <p class="text-slate-600 dark:text-slate-400 transition-colors">View your past symptom assessments and AI predictions.</p>
+            <div class="flex items-center gap-3 mb-2">
+                <span class="px-3.5 py-1 rounded-full bg-accent-purple/10 text-accent-purple dark:text-purple-400 text-xs font-black uppercase tracking-widest border border-accent-purple/20">
+                    Patient Intelligence
+                </span>
+                <span class="text-xs text-premium-400 font-semibold">• {{ total_predictions }} Total Records</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-premium-900 via-accent-indigo to-premium-700 dark:from-white dark:via-blue-200 dark:to-white tracking-tight">
+                Health Analytics & History
+            </h1>
+            <p class="text-premium-600 dark:text-premium-400 text-base md:text-lg font-medium mt-1">
+                Track diagnostic trajectory, symptom recurrence patterns, and previous AI clinical assessments.
+            </p>
         </div>
-        <div class="flex gap-3">
-            {% if history %}
-            <form action="{% url 'predictor:clear_history' %}" method="POST" onsubmit="return confirm('Are you sure you want to clear all your prediction history? This cannot be undone.');">
+        
+        <div class="flex flex-wrap items-center gap-3">
+            {% if total_predictions > 0 %}
+            <a href="{% url 'predictor:export_history_csv' %}" class="px-5 py-2.5 rounded-xl bg-white dark:bg-premium-800 hover:bg-premium-50 dark:hover:bg-premium-700 text-premium-800 dark:text-white font-bold text-sm border border-premium-200 dark:border-premium-700 shadow-sm transition-all flex items-center gap-2 hover:-translate-y-0.5">
+                <i class="fa-solid fa-file-csv text-accent-teal text-base"></i> Export CSV
+            </a>
+            <form action="{% url 'predictor:clear_history' %}" method="POST" onsubmit="return confirm('Are you sure you want to delete all prediction records? This action cannot be reversed.');" class="inline">
                 {% csrf_token %}
-                <button type="submit" class="px-6 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 rounded-xl font-medium transition-all flex items-center gap-2 border border-red-500/20">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-sm border border-red-500/20 transition-all flex items-center gap-2 hover:-translate-y-0.5">
                     <i class="fa-solid fa-trash-can"></i> Clear All
                 </button>
             </form>
             {% endif %}
-            <a href="{% url 'predictor:checker' %}" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-[0_0_15px_rgba(37,99,235,0.3)] transition-all hover:shadow-[0_0_20px_rgba(37,99,235,0.4)] flex items-center gap-2">
-                <i class="fa-solid fa-stethoscope"></i> New Prediction
+            <a href="{% url 'predictor:checker' %}" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:from-blue-600 hover:to-purple-500 text-white font-black text-sm shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] flex items-center gap-2 hover:-translate-y-0.5">
+                <i class="fa-solid fa-stethoscope"></i> New Check
             </a>
         </div>
     </div>
 
-    {% if history %}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="glass-3d rounded-3xl p-6" data-aos="fade-up" data-aos-delay="100" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Total Predictions</h3>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_predictions }}</p>
+    {% if total_predictions > 0 %}
+    <!-- Executive Health Metrics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Metric 1: Total Assessments -->
+        <div class="glass-panel p-6 rounded-[2rem] border border-white/50 dark:border-white/10 shadow-premium relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-accent-indigo/10 rounded-full blur-xl group-hover:bg-accent-indigo/20 transition-colors"></div>
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Total Assessments</span>
+                <div class="w-10 h-10 rounded-xl bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-black text-premium-900 dark:text-white tracking-tight mb-1">{{ total_predictions }}</div>
+            <p class="text-xs text-premium-500 dark:text-premium-400 font-medium">Evaluations on record</p>
         </div>
-        <div class="glass-3d rounded-3xl p-6" data-aos="fade-up" data-aos-delay="200" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Most Frequent</h3>
-            <p class="text-xl font-bold text-slate-900 dark:text-white truncate">{{ most_frequent_disease|default:"None" }}</p>
+
+        <!-- Metric 2: Most Recurring Condition -->
+        <div class="glass-panel p-6 rounded-[2rem] border border-white/50 dark:border-white/10 shadow-premium relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-accent-purple/10 rounded-full blur-xl group-hover:bg-accent-purple/20 transition-colors"></div>
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Primary Diagnosis</span>
+                <div class="w-10 h-10 rounded-xl bg-accent-purple/10 text-accent-purple dark:text-purple-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-disease"></i>
+                </div>
+            </div>
+            <div class="text-xl font-black text-premium-900 dark:text-white tracking-tight truncate mb-1" title="{{ most_frequent_disease|default:'None' }}">
+                {{ most_frequent_disease|default:"None"|title }}
+            </div>
+            <p class="text-xs text-accent-purple dark:text-purple-300 font-bold">
+                {% if most_frequent_count %}{{ most_frequent_count }} assessment{{ most_frequent_count|pluralize }}{% else %}No assessments{% endif %}
+            </p>
         </div>
-        <div class="glass-3d rounded-3xl p-6" data-aos="fade-up" data-aos-delay="300" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Avg Confidence</h3>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ avg_confidence }}%</p>
+
+        <!-- Metric 3: Average Confidence -->
+        <div class="glass-panel p-6 rounded-[2rem] border border-white/50 dark:border-white/10 shadow-premium relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-accent-teal/10 rounded-full blur-xl group-hover:bg-accent-teal/20 transition-colors"></div>
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Avg Confidence</span>
+                <div class="w-10 h-10 rounded-xl bg-accent-teal/10 text-accent-teal dark:text-emerald-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-chart-simple"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-black text-accent-teal dark:text-emerald-400 tracking-tight mb-1">{{ avg_confidence }}%</div>
+            <div class="w-full bg-premium-100 dark:bg-premium-800 rounded-full h-1.5 mt-2 overflow-hidden">
+                <div class="bg-accent-teal h-1.5 rounded-full" style="width: {{ avg_confidence }}%"></div>
+            </div>
+        </div>
+
+        <!-- Metric 4: Peak Confidence -->
+        <div class="glass-panel p-6 rounded-[2rem] border border-white/50 dark:border-white/10 shadow-premium relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-accent-amber/10 rounded-full blur-xl group-hover:bg-accent-amber/20 transition-colors"></div>
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Peak Confidence</span>
+                <div class="w-10 h-10 rounded-xl bg-accent-amber/10 text-accent-amber dark:text-amber-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-black text-premium-900 dark:text-white tracking-tight mb-1">{{ highest_confidence }}%</div>
+            <p class="text-xs text-premium-500 dark:text-premium-400 font-medium">Highest matched assessment</p>
+        </div>
+    </div>
+
+    <!-- Visual Health Analytics Charts Section -->
+    <div id="analyticsSection" class="space-y-6">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-black text-premium-900 dark:text-white tracking-tight flex items-center gap-3">
+                <i class="fa-solid fa-chart-line text-accent-indigo"></i> Diagnostic Trajectory & Symptom Trends
+            </h2>
+            <span class="text-xs font-bold text-premium-500 uppercase tracking-widest">Interactive Visuals</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Timeline Confidence Trajectory Chart (7 cols) -->
+            <div class="lg:col-span-7 glass-panel p-6 md:p-8 rounded-[2.5rem] border border-white/50 dark:border-white/10 shadow-premium">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-base font-black text-premium-900 dark:text-white">Assessment Confidence Over Time</h3>
+                        <p class="text-xs text-premium-500 font-medium">Chronological confidence trajectory of your predictions</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 text-[11px] font-black uppercase tracking-wider">
+                        Timeline
+                    </span>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Disease Condition Share Doughnut Chart (5 cols) -->
+            <div class="lg:col-span-5 glass-panel p-6 md:p-8 rounded-[2.5rem] border border-white/50 dark:border-white/10 shadow-premium">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-base font-black text-premium-900 dark:text-white">Condition Distribution</h3>
+                        <p class="text-xs text-premium-500 font-medium">Share of diagnosed conditions</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-accent-purple/10 text-accent-purple dark:text-purple-400 text-[11px] font-black uppercase tracking-wider">
+                        Distribution
+                    </span>
+                </div>
+                <div class="relative h-64 w-full flex items-center justify-center">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Recurring Symptoms Horizontal Bar Chart (Full Width) -->
+            <div class="lg:col-span-12 glass-panel p-6 md:p-8 rounded-[2.5rem] border border-white/50 dark:border-white/10 shadow-premium">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-base font-black text-premium-900 dark:text-white">Top Recurring Symptoms Frequency</h3>
+                        <p class="text-xs text-premium-500 font-medium">Most frequently reported symptoms across all your clinical checks</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-accent-teal/10 text-accent-teal dark:text-emerald-400 text-[11px] font-black uppercase tracking-wider self-start sm:self-auto">
+                        Symptom Recurrence
+                    </span>
+                </div>
+                <div class="relative h-56 w-full">
+                    <canvas id="symptomsFrequencyChart"></canvas>
+                </div>
+            </div>
         </div>
     </div>
     {% endif %}
 
-    <div class="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/40 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] rounded-3xl overflow-hidden shadow-sm dark:shadow-xl transition-colors" data-aos="fade-up" data-aos-delay="400">
+<div class="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/40 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] rounded-3xl overflow-hidden shadow-sm dark:shadow-xl transition-colors" data-aos="fade-up" data-aos-delay="400">
         {% if history %}
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -93,37 +214,170 @@
                 </tbody>
             </table>
         </div>
-        
-        <!-- Pagination -->
-        {% if history.has_other_pages %}
-        <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <div class="text-sm text-slate-500 dark:text-slate-400">
-                Showing page {{ history.number }} of {{ history.paginator.num_pages }}
-            </div>
-            <div class="flex gap-2">
-                {% if history.has_previous %}
-                <a href="?page={{ history.previous_page_number }}" class="px-3 py-1 text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Previous</a>
-                {% endif %}
-                
-                {% if history.has_next %}
-                <a href="?page={{ history.next_page_number }}" class="px-3 py-1 text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Next</a>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-        
-        {% else %}
-        <div class="text-center py-20 px-4">
-            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-800/50 mb-6 text-slate-400 text-4xl shadow-inner transition-colors">
-                <i class="fa-solid fa-folder-open"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 transition-colors">No History Found</h3>
-            <p class="text-slate-600 dark:text-slate-500 max-w-sm mx-auto mb-8 transition-colors">You haven't made any health predictions yet. Try our AI symptom checker today!</p>
-            <a href="{% url 'predictor:checker' %}" class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors">
-                Start first prediction <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
         {% endif %}
     </div>
 </div>
 {% endblock dashboard_content %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    {% if total_predictions > 0 %}
+    const isDark = document.documentElement.classList.contains('dark');
+    const textColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
+
+    // 1. Timeline Confidence Trajectory Chart
+    const trendCtx = document.getElementById('trendChart');
+    if (trendCtx) {
+        const trendLabels = JSON.parse('{{ trend_labels_json|safe }}');
+        const trendScores = JSON.parse('{{ trend_scores_json|safe }}');
+        const trendDiseases = JSON.parse('{{ trend_diseases_json|safe }}');
+
+        new Chart(trendCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Confidence (%)',
+                    data: trendScores,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#6366f1',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                        titleColor: isDark ? '#fff' : '#0f172a',
+                        bodyColor: isDark ? '#cbd5e1' : '#334155',
+                        borderColor: isDark ? '#334155' : '#e2e8f0',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) {
+                                const idx = context.dataIndex;
+                                return `Condition: ${trendDiseases[idx]} (${context.raw}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor },
+                        ticks: { color: textColor, callback: value => `${value}%` }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textColor }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Condition Distribution Doughnut Chart
+    const distCtx = document.getElementById('distributionChart');
+    if (distCtx) {
+        const distLabels = JSON.parse('{{ dist_labels_json|safe }}');
+        const distCounts = JSON.parse('{{ dist_counts_json|safe }}');
+
+        new Chart(distCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: distLabels,
+                datasets: [{
+                    data: distCounts,
+                    backgroundColor: [
+                        '#6366f1', // accent-indigo
+                        '#a855f7', // accent-purple
+                        '#14b8a6', // accent-teal
+                        '#f59e0b', // accent-amber
+                        '#f43f5e'  // accent-rose
+                    ],
+                    borderWidth: 2,
+                    borderColor: isDark ? '#1e293b' : '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: textColor,
+                            boxWidth: 12,
+                            padding: 12,
+                            font: { size: 11, weight: 'bold' }
+                        }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    }
+
+    // 3. Top Recurring Symptoms Horizontal Bar Chart
+    const symCtx = document.getElementById('symptomsFrequencyChart');
+    if (symCtx) {
+        const symLabels = JSON.parse('{{ top_symptom_labels_json|safe }}');
+        const symCounts = JSON.parse('{{ top_symptom_counts_json|safe }}');
+
+        new Chart(symCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: symLabels,
+                datasets: [{
+                    label: 'Occurrences',
+                    data: symCounts,
+                    backgroundColor: 'rgba(20, 184, 166, 0.85)',
+                    borderColor: '#14b8a6',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                        titleColor: isDark ? '#fff' : '#0f172a',
+                        bodyColor: isDark ? '#cbd5e1' : '#334155',
+                        borderColor: isDark ? '#334155' : '#e2e8f0',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, color: textColor },
+                        grid: { color: gridColor }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+});
+</script>
+{% endblock extra_scripts %}
