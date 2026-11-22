@@ -28,6 +28,23 @@
                 <form id="checkerForm" action="{% url 'predictor:checker' %}" method="POST">
                     {% csrf_token %}
                     
+                    <!-- Quick Clinical Presets Strip -->
+                    <div class="mb-5">
+                        <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2.5">
+                            <span><i class="fa-solid fa-wand-magic-sparkles text-accent-indigo mr-1.5"></i> Clinical Symptom Presets</span>
+                            <span class="text-[10px] font-bold text-premium-400">One-click bundles</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {% for preset in presets %}
+                            <button type="button" class="preset-btn px-3 py-2.5 rounded-xl bg-white/50 dark:bg-premium-800/40 border border-premium-200/80 dark:border-premium-700/60 hover:border-accent-indigo/60 dark:hover:border-blue-500 text-xs font-bold text-premium-700 dark:text-premium-300 hover:text-accent-indigo dark:hover:text-white transition-all flex items-center gap-2 group text-left hover:scale-[1.02] shadow-sm"
+                                    data-symptoms="{{ preset.symptoms|join:',' }}">
+                                <i class="{{ preset.icon }} text-accent-indigo group-hover:scale-110 transition-transform text-sm shrink-0"></i>
+                                <span class="truncate">{{ preset.label }}</span>
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
                     <!-- Search Input -->
                     <div class="relative mb-6 group">
                         <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-premium-400 dark:text-premium-500 transition-colors z-10">
@@ -282,6 +299,24 @@ document.addEventListener("DOMContentLoaded", function() {
     const resLoading = document.getElementById('resultLoading');
     const resData = document.getElementById('resultData');
     
+    // Quick Clinical Presets
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    presetButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const rawSymptoms = this.getAttribute('data-symptoms') || '';
+            const presetList = rawSymptoms.split(',').map(s => s.trim().toLowerCase());
+
+            checkboxes.forEach(cb => {
+                const cbValLower = cb.value.trim().toLowerCase();
+                if (presetList.includes(cbValLower)) {
+                    cb.checked = true;
+                }
+            });
+
+            updateSelectedBadges();
+        });
+    });
+
     // Search functionality
     searchInput.addEventListener('input', function(e) {
         const searchTerm = e.target.value.toLowerCase().trim();
