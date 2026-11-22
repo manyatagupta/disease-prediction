@@ -1,21 +1,22 @@
 {% extends 'base.html' %}
 
-{% block title %}Symptom Checker - MediPredict AI{% endblock %}
+{% block title %}AI Diagnostics Console - MediPredict AI{% endblock %}
 
 {% block dashboard_content %}
-<div class="animate-fade-in-down max-w-7xl mx-auto" data-aos="fade-in">
+<div class="max-w-7xl mx-auto space-y-8 animate-fade-in-down" data-aos="fade-up">
     
-    <div class="mb-10 text-center md:text-left" data-aos="fade-down">
-        <div class="inline-flex items-center gap-3 px-5 py-2.5 bg-accent-indigo/10 border border-accent-indigo/20 rounded-full text-accent-indigo dark:text-blue-300 text-xs font-black uppercase tracking-widest mb-6 backdrop-blur-sm shadow-sm relative overflow-hidden mx-auto md:mx-0">
-            <div class="absolute inset-0 bg-white/20 dark:bg-white/5 translate-x-[-100%] animate-[shine_3s_infinite_ease-in-out]"></div>
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-indigo opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-indigo shadow-[0_0_10px_rgba(99,102,241,0.8)]"></span>
-            </span>
-            Neural Analysis Engine
+    <!-- Hero / Header Title -->
+    <div class="mb-4 text-center md:text-left">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 text-xs font-black uppercase tracking-widest border border-accent-indigo/20 mb-4 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-accent-indigo animate-ping"></span>
+            Neural Diagnostic Engine v2.4
         </div>
-        <h1 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-premium-900 via-accent-indigo to-premium-700 dark:from-white dark:via-blue-200 dark:to-white mb-6 transition-colors tracking-tighter drop-shadow-sm">AI Diagnostics Console</h1>
-        <p class="text-premium-600 dark:text-premium-400 max-w-2xl mx-auto md:mx-0 transition-colors text-lg md:text-xl font-medium leading-relaxed">Input your biomarkers and symptoms. Our advanced AI model will cross-reference them against <span class="text-accent-indigo dark:text-blue-400 font-black">246,000+ medical records</span> to predict the most likely condition.</p>
+        <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-premium-900 via-accent-indigo to-premium-700 dark:from-white dark:via-blue-200 dark:to-white mb-3 tracking-tighter drop-shadow-sm">
+            AI Diagnostics Console
+        </h1>
+        <p class="text-premium-600 dark:text-premium-400 max-w-2xl text-base md:text-lg font-medium leading-relaxed">
+            Select your clinical biomarkers across body systems. Our trained model will evaluate them against <span class="text-accent-indigo dark:text-blue-400 font-black">246,000+ medical profiles</span> with real-time emergency triage.
+        </p>
     </div>
 
     <div class="flex flex-col lg:flex-row gap-8">
@@ -23,11 +24,11 @@
         <!-- Form Section -->
         <div class="w-full lg:w-1/2 flex flex-col gap-6 relative z-10" data-aos="fade-right" data-aos-delay="100">
             <div class="absolute -inset-1 bg-gradient-to-r from-accent-indigo to-accent-purple rounded-[2.5rem] blur-xl opacity-20 dark:opacity-30"></div>
-            <div class="glass-panel border border-white/50 dark:border-white/10 rounded-[2rem] p-8 shadow-premium transition-colors relative">
+            <div class="glass-panel border border-white/50 dark:border-white/10 rounded-[2.5rem] p-7 md:p-8 shadow-premium transition-colors relative">
                 
                 <form id="checkerForm" action="{% url 'predictor:checker' %}" method="POST">
                     {% csrf_token %}
-                    
+
                     <!-- Quick Clinical Presets Strip -->
                     <div class="mb-5">
                         <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2.5">
@@ -44,16 +45,16 @@
                             {% endfor %}
                         </div>
                     </div>
-
+                    
                     <!-- Search Input -->
-                    <div class="relative mb-6 group">
-                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-premium-400 dark:text-premium-500 transition-colors z-10">
+                    <div class="relative mb-5 group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-premium-400 dark:text-premium-500 transition-colors z-10">
                             <i class="fa-solid fa-magnifying-glass text-accent-indigo/70 group-focus-within:text-accent-indigo transition-colors"></i>
                         </div>
-                        <input type="text" id="symptomSearch" placeholder="Search symptoms (e.g., headache, fever)..." 
-                               class="glass-input w-full pl-12 pr-5 py-4 rounded-2xl text-premium-900 dark:text-white placeholder-premium-400/70 dark:placeholder-premium-500 relative z-0 font-medium">
+                        <input type="text" id="symptomSearch" placeholder="Search biomarkers (e.g., chest pain, dizziness, rash)..." 
+                               class="glass-input w-full pl-11 pr-4 py-3.5 rounded-2xl text-premium-900 dark:text-white placeholder-premium-400 dark:placeholder-premium-500 relative z-0 font-medium text-sm focus:ring-2 focus:ring-accent-indigo">
                     </div>
-                    
+
                     <!-- Body System Category Filter Chips -->
                     <div class="mb-5">
                         <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2.5">
@@ -73,15 +74,15 @@
                             {% endfor %}
                         </div>
                     </div>
-
+                    
                     <!-- Progress Bar for Accuracy -->
-                    <div class="mb-6">
-                        <div class="flex justify-between text-[11px] font-black uppercase tracking-widest mb-2 text-premium-500 dark:text-premium-400">
+                    <div class="mb-5">
+                        <div class="flex justify-between text-[11px] font-black uppercase tracking-widest mb-1.5 text-premium-500 dark:text-premium-400">
                             <span id="symptomCountText">0 Selected</span>
-                            <span id="accuracyText">Low Accuracy</span>
+                            <span id="accuracyText">Awaiting Input</span>
                         </div>
                         <div class="h-2 w-full bg-premium-200/50 dark:bg-premium-700/50 rounded-full overflow-hidden flex shadow-inner">
-                            <div id="accuracyBar" class="h-full bg-accent-rose w-0 transition-all duration-500"></div>
+                            <div id="accuracyBar" class="h-full bg-premium-300 dark:bg-premium-600 w-0 transition-all duration-500"></div>
                         </div>
                     </div>
                     
@@ -103,18 +104,31 @@
                         </div>
                     </div>
 
-
-                    <!-- Symptoms List -->
-                    <div class="bg-white/40 dark:bg-premium-800/20 border border-premium-200/50 dark:border-premium-700/30 rounded-2xl p-5 h-[420px] overflow-y-auto custom-scrollbar mb-8 transition-colors shadow-inner relative">
-                        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/80 dark:to-premium-800/80 pointer-events-none h-16 bottom-0 z-10 sticky"></div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8" id="symptomsList">
+                    <!-- Symptoms Checkbox List -->
+                    <div class="bg-white/40 dark:bg-premium-800/20 border border-premium-200/50 dark:border-premium-700/30 rounded-2xl p-4 h-[360px] overflow-y-auto custom-scrollbar mb-6 transition-colors shadow-inner relative">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-6" id="symptomsList">
                             {% for symptom in symptoms %}
-                            <label class="symptom-item group flex items-center gap-3 p-4 rounded-xl" data-category="{{ symptom.category }}" border border-premium-200/70 dark:border-premium-700/50 bg-white/60 dark:bg-premium-800/40 hover:bg-white dark:hover:bg-premium-800 hover:shadow-sm hover:border-accent-indigo/50 dark:hover:border-blue-500/50 cursor-pointer transition-all duration-300 relative overflow-hidden has-[:checked]:bg-accent-indigo/5 dark:has-[:checked]:bg-blue-900/20 has-[:checked]:border-accent-indigo dark:has-[:checked]:border-blue-400 has-[:checked]:shadow-[0_0_15px_rgba(99,102,241,0.15)]">
-                                <div class="absolute inset-0 bg-gradient-to-r from-accent-indigo/0 via-accent-indigo/5 to-accent-purple/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-x-[-100%] group-hover:translate-x-[100%]"></div>
-                                <input type="checkbox" name="symptoms" value="{{ symptom.name }}" class="symptom-checkbox peer w-5 h-5 rounded-md border-premium-300 dark:border-premium-600 text-accent-indigo dark:text-blue-500 focus:ring-accent-indigo focus:ring-offset-0 bg-white dark:bg-premium-700 transition-all cursor-pointer shadow-sm">
-                                <span class="text-premium-700 dark:text-premium-300 font-medium select-none transition-colors peer-checked:text-accent-indigo dark:peer-checked:text-blue-300 peer-checked:font-bold relative z-10">{{ symptom.name }}</span>
+                            <label class="symptom-item group flex items-center justify-between p-3.5 rounded-xl border border-premium-200/70 dark:border-premium-700/50 bg-white/60 dark:bg-premium-800/40 hover:bg-white dark:hover:bg-premium-800 hover:shadow-sm hover:border-accent-indigo/50 dark:hover:border-blue-500/50 cursor-pointer transition-all duration-200 relative overflow-hidden has-[:checked]:bg-accent-indigo/5 dark:has-[:checked]:bg-blue-900/20 has-[:checked]:border-accent-indigo dark:has-[:checked]:border-blue-400 has-[:checked]:shadow-[0_0_15px_rgba(99,102,241,0.15)]"
+                                   data-name="{{ symptom.name|lower }}"
+                                   data-category="{{ symptom.category }}">
+                                <div class="flex items-center gap-2.5 overflow-hidden">
+                                    <input type="checkbox" name="symptoms" value="{{ symptom.name }}" class="symptom-checkbox peer w-4 h-4 rounded border-premium-300 dark:border-premium-600 text-accent-indigo dark:text-blue-500 focus:ring-accent-indigo focus:ring-offset-0 bg-white dark:bg-premium-700 transition-all cursor-pointer shadow-sm shrink-0">
+                                    <span class="text-premium-700 dark:text-premium-300 font-medium select-none text-xs md:text-sm truncate transition-colors peer-checked:text-accent-indigo dark:peer-checked:text-blue-300 peer-checked:font-bold">{{ symptom.name }}</span>
+                                </div>
+                                <span class="text-[9px] font-mono text-premium-400 dark:text-premium-500 uppercase tracking-wider px-1.5 py-0.5 rounded bg-premium-100 dark:bg-premium-800/80 shrink-0 ml-2">
+                                    {{ symptom.category }}
+                                </span>
                             </label>
                             {% endfor %}
+                        </div>
+
+                        <!-- No Matching Symptoms Message -->
+                        <div id="noSymptomsFound" class="hidden text-center py-16 px-4">
+                            <i class="fa-solid fa-filter-circle-xmark text-premium-400 text-3xl mb-2"></i>
+                            <p class="text-sm font-bold text-premium-700 dark:text-premium-300">No biomarkers match your criteria</p>
+                            <button type="button" id="resetFilterBtn" class="mt-2 text-xs font-bold text-accent-indigo hover:underline">
+                                Reset category & search
+                            </button>
                         </div>
                     </div>
                     
@@ -124,14 +138,14 @@
                         <span id="errorText"></span>
                     </div>
 
-                    <!-- Submit Button -->
-                    <div class="flex items-center justify-between pt-6 border-t border-premium-200/50 dark:border-premium-800/50 transition-colors">
-                        <button type="button" id="clearBtn" class="text-premium-500 dark:text-premium-400 hover:text-accent-rose dark:hover:text-rose-400 transition-colors text-sm font-bold px-4 py-2 uppercase tracking-wider">
-                            Reset Console
+                    <!-- Submit & Reset Bar -->
+                    <div class="flex items-center justify-between pt-4 border-t border-premium-200/50 dark:border-premium-800/50 transition-colors">
+                        <button type="button" id="clearBtn" class="text-premium-500 dark:text-premium-400 hover:text-accent-rose dark:hover:text-rose-400 transition-colors text-xs font-bold px-3 py-2 uppercase tracking-wider">
+                            Reset All
                         </button>
-                        <button type="submit" id="submitBtn" class="px-8 py-4 bg-gradient-to-r from-accent-indigo to-accent-teal hover:from-blue-600 hover:to-teal-500 text-white rounded-[1.25rem] font-bold transition-all shadow-premium-hover transform hover:-translate-y-1 flex items-center gap-3 group relative overflow-hidden">
-                            <span class="relative z-10">Initialize Scan</span>
-                            <i class="fa-solid fa-satellite-dish group-hover:animate-pulse relative z-10"></i>
+                        <button type="submit" id="submitBtn" class="px-8 py-3.5 bg-gradient-to-r from-accent-indigo to-accent-teal hover:from-blue-600 hover:to-teal-500 text-white rounded-xl font-bold transition-all shadow-premium-hover transform hover:-translate-y-0.5 flex items-center gap-2.5 text-sm group relative overflow-hidden">
+                            <span class="relative z-10">Run Diagnostic Analysis</span>
+                            <i class="fa-solid fa-microchip group-hover:animate-pulse relative z-10 text-xs"></i>
                             <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent group-hover:animate-[shine_1.5s_ease-in-out_infinite]"></div>
                         </button>
                     </div>
@@ -142,90 +156,92 @@
         
         <!-- Results Section -->
         <div class="w-full lg:w-1/2 flex flex-col" data-aos="fade-left" data-aos-delay="200">
-            <!-- Initial State -->
-            <div id="resultPlaceholder" class="flex-1 glass-panel border-dashed rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[500px] transition-all duration-500 relative overflow-hidden group hover:bg-white/60 dark:hover:bg-premium-800/50">
+            <!-- Initial State Placeholder -->
+            <div id="resultPlaceholder" class="flex-1 glass-panel border-dashed rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[520px] transition-all duration-500 relative overflow-hidden group hover:bg-white/60 dark:hover:bg-premium-800/50">
                 <div class="absolute inset-0 bg-gradient-to-b from-transparent via-accent-indigo/5 to-accent-purple/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                <div class="relative w-32 h-32 mb-8 group-hover:-translate-y-2 transition-transform duration-500">
+                <div class="relative w-28 h-28 mb-6 group-hover:-translate-y-2 transition-transform duration-500">
                     <div class="absolute inset-0 bg-accent-indigo/20 rounded-full animate-ping opacity-75 blur-xl"></div>
-                    <div class="relative w-32 h-32 rounded-full bg-gradient-to-tr from-accent-indigo/20 to-white dark:from-premium-800 dark:to-premium-700 flex items-center justify-center text-accent-indigo dark:text-blue-400 text-6xl shadow-xl border border-white/80 dark:border-premium-600 transition-transform group-hover:scale-110 duration-500 group-hover:shadow-glow">
-                        <i class="fa-solid fa-robot drop-shadow-md"></i>
+                    <div class="relative w-28 h-28 rounded-full bg-gradient-to-tr from-accent-indigo/20 to-white dark:from-premium-800 dark:to-premium-700 flex items-center justify-center text-accent-indigo dark:text-blue-400 text-5xl shadow-xl border border-white/80 dark:border-premium-600 transition-transform group-hover:scale-110 duration-500">
+                        <i class="fa-solid fa-stethoscope drop-shadow-md"></i>
                     </div>
                 </div>
-                <h3 class="text-4xl font-black text-premium-900 dark:text-white mb-4 transition-colors tracking-tight z-10">System Ready</h3>
-                <p class="text-premium-500 dark:text-premium-400 max-w-sm transition-colors text-lg font-medium z-10">Select your biomarkers on the left and initialize scan to receive an AI-powered diagnostic overview.</p>
+                <h3 class="text-3xl font-black text-premium-900 dark:text-white mb-3 tracking-tight z-10">Diagnostic Console Ready</h3>
+                <p class="text-premium-500 dark:text-premium-400 max-w-sm text-base font-medium z-10">
+                    Select your symptoms by body system or use quick clinical presets on the left, then initialize scan.
+                </p>
             </div>
             
-            <!-- Loading State -->
-            <div id="resultLoading" class="hidden flex-1 glass-panel border-accent-indigo/50 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[500px] shadow-glow transition-all duration-500 relative overflow-hidden">
-                <!-- Scanning line animation -->
+            <!-- Loading State Animation -->
+            <div id="resultLoading" class="hidden flex-1 glass-panel border-accent-indigo/50 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[520px] shadow-glow transition-all duration-500 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1 bg-accent-cyan shadow-[0_0_20px_#22d3ee] animate-[translateY_2s_ease-in-out_infinite] z-0 mix-blend-screen"></div>
-                <div class="absolute inset-0 bg-accent-indigo/5 bg-grid mix-blend-overlay z-0 animate-[pulse_4s_ease-in-out_infinite]"></div>
-                
-                <div class="relative w-40 h-40 mb-10 z-10 group">
-                    <!-- Outer glowing ring -->
-                    <div class="absolute inset-[-15px] bg-accent-indigo/20 rounded-full blur-2xl animate-pulse group-hover:bg-accent-indigo/40 transition-all"></div>
+                <div class="relative w-32 h-32 mb-8 z-10">
+                    <div class="absolute inset-[-10px] bg-accent-indigo/20 rounded-full blur-2xl animate-pulse"></div>
                     <div class="absolute inset-0 border-[6px] border-premium-200/50 dark:border-premium-700/50 rounded-full"></div>
                     <div class="absolute inset-0 border-[6px] border-accent-indigo rounded-full border-t-transparent animate-[spin_1s_linear_infinite]"></div>
-                    <div class="absolute inset-3 border-[6px] border-accent-purple/60 rounded-full border-b-transparent border-l-transparent animate-[spin_1.5s_linear_infinite_reverse]"></div>
-                    <div class="absolute inset-0 flex items-center justify-center text-accent-indigo dark:text-blue-400 text-5xl shadow-glow drop-shadow-lg">
+                    <div class="absolute inset-2 border-[6px] border-accent-purple/60 rounded-full border-b-transparent border-l-transparent animate-[spin_1.5s_linear_infinite_reverse]"></div>
+                    <div class="absolute inset-0 flex items-center justify-center text-accent-indigo dark:text-blue-400 text-4xl">
                         <i class="fa-solid fa-brain animate-pulse"></i>
                     </div>
                 </div>
-                <h3 class="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-accent-indigo via-blue-500 to-accent-purple dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 mb-4 tracking-tight z-10">Neural Analysis Active...</h3>
-                <p class="text-accent-indigo dark:text-blue-300 font-bold z-10 animate-pulse bg-accent-indigo/10 dark:bg-blue-900/30 px-6 py-2 rounded-full border border-accent-indigo/20 mt-2">Cross-referencing with 246,000+ medical records</p>
+                <h3 class="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-accent-indigo via-blue-500 to-accent-purple dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 mb-3 tracking-tight z-10">
+                    Neural Diagnostic Evaluation...
+                </h3>
+                <p class="text-accent-indigo dark:text-blue-300 font-bold z-10 animate-pulse bg-accent-indigo/10 dark:bg-blue-900/30 px-5 py-1.5 rounded-full border border-accent-indigo/20 text-xs mt-1">
+                    Calibrated multi-target classification active
+                </p>
             </div>
             
-            <!-- Result Data -->
-            <div id="resultData" class="hidden flex-1 glass-panel rounded-[2.5rem] p-8 lg:p-10 shadow-premium relative overflow-hidden transition-colors">
-                <!-- Abstract Glow -->
-                <div class="absolute top-0 right-0 w-80 h-80 bg-accent-indigo/5 dark:bg-blue-500/10 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none transition-colors"></div>
+            <!-- Result Data Container -->
+            <div id="resultData" class="hidden flex-1 glass-panel rounded-[2.5rem] p-7 lg:p-9 shadow-premium relative overflow-hidden transition-colors">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-accent-indigo/5 dark:bg-blue-500/10 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none"></div>
                 
                 <div class="relative z-10">
-                    <div class="flex flex-col md:flex-row md:items-start justify-between mb-10 gap-6">
+                    <!-- Top Result Header -->
+                    <div class="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-6">
                         <div>
-                            <div class="flex flex-wrap items-center gap-3 mb-3">
-                                <span class="px-4 py-1.5 bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 text-xs font-black uppercase tracking-widest rounded-xl border border-accent-indigo/20 transition-colors">AI Prediction</span>
-                                <span id="resSeverity" class="px-4 py-1.5 bg-accent-amber/10 text-accent-amber dark:text-amber-400 text-xs font-black uppercase tracking-widest rounded-xl border border-accent-amber/20 transition-colors">Moderate</span>
-                                <span id="resRiskTier" class="px-4 py-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-widest rounded-xl border border-emerald-500/20 transition-colors">Risk: Low</span>
+                            <div class="flex flex-wrap items-center gap-2.5 mb-2.5">
+                                <span class="px-3.5 py-1 bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 text-xs font-black uppercase tracking-widest rounded-xl border border-accent-indigo/20">AI Prediction</span>
+                                <span id="resSeverity" class="px-3.5 py-1 bg-accent-amber/10 text-accent-amber dark:text-amber-400 text-xs font-black uppercase tracking-widest rounded-xl border border-accent-amber/20">Moderate</span>
+                                <span id="resRiskTier" class="px-3.5 py-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-widest rounded-xl border border-emerald-500/20">Risk: Low</span>
                             </div>
-                            <h2 id="resDisease" class="text-4xl md:text-5xl font-black text-premium-900 dark:text-white transition-colors tracking-tight">Disease Name</h2>
+                            <h2 id="resDisease" class="text-3xl md:text-5xl font-black text-premium-900 dark:text-white tracking-tight">Disease Name</h2>
                         </div>
                         <div class="text-left md:text-right flex flex-col md:items-end">
-                            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white dark:bg-premium-900 border-[6px] border-accent-teal dark:border-emerald-400 shadow-[0_0_30px_rgba(20,184,166,0.3)] transition-colors relative">
-                                <span id="resConfidence" class="text-3xl font-black text-accent-teal dark:text-emerald-400">98%</span>
+                            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white dark:bg-premium-900 border-[5px] border-accent-teal dark:border-emerald-400 shadow-[0_0_25px_rgba(20,184,166,0.25)] relative">
+                                <span id="resConfidence" class="text-2xl font-black text-accent-teal dark:text-emerald-400">98%</span>
                             </div>
-                            <div class="text-[11px] text-premium-500 mt-4 font-black tracking-widest">CONFIDENCE</div>
+                            <div class="text-[10px] text-premium-500 mt-2 font-black tracking-widest uppercase">MATCH ACCURACY</div>
                         </div>
                     </div>
                     
                     <!-- Critical Emergency Triage Alert -->
-                    <div id="resEmergencyAlert" class="hidden mb-8 p-6 rounded-[2rem] bg-gradient-to-r from-red-600/15 via-rose-500/10 to-red-600/15 border-2 border-red-500/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl relative overflow-hidden backdrop-blur-md">
-                        <div class="flex items-start gap-4">
-                            <div class="p-3 bg-red-600 text-white rounded-2xl shadow-lg shadow-red-600/40 animate-bounce shrink-0">
-                                <i class="fa-solid fa-truck-medical text-2xl"></i>
+                    <div id="resEmergencyAlert" class="hidden mb-6 p-5 rounded-2xl bg-gradient-to-r from-red-600/15 via-rose-500/10 to-red-600/15 border-2 border-red-500/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-xl relative overflow-hidden backdrop-blur-md">
+                        <div class="flex items-start gap-3.5">
+                            <div class="p-2.5 bg-red-600 text-white rounded-xl shadow-lg shadow-red-600/40 animate-bounce shrink-0">
+                                <i class="fa-solid fa-truck-medical text-xl"></i>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2 mb-1">
-                                    <span class="px-2.5 py-0.5 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-md">Critical Triage Notice</span>
+                                    <span class="px-2 py-0.5 bg-red-600 text-white text-[9px] font-black uppercase tracking-widest rounded">Critical Triage Alert</span>
                                     <span id="resEmergencyTimeframe" class="text-xs font-bold text-red-600 dark:text-red-400">Immediate Care Required</span>
                                 </div>
-                                <h4 id="resEmergencyInstructions" class="text-base font-black text-red-700 dark:text-red-300 tracking-tight mb-2"></h4>
-                                <div id="resEmergencyFlags" class="flex flex-wrap gap-2"></div>
+                                <h4 id="resEmergencyInstructions" class="text-sm font-black text-red-700 dark:text-red-300 tracking-tight mb-2"></h4>
+                                <div id="resEmergencyFlags" class="flex flex-wrap gap-1.5"></div>
                             </div>
                         </div>
-                        <a href="tel:911" class="whitespace-nowrap px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl shadow-lg shadow-red-600/30 transition-all hover:scale-105 flex items-center gap-2 text-xs uppercase tracking-wider shrink-0">
+                        <a href="tel:911" class="whitespace-nowrap px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl shadow-lg shadow-red-600/30 transition-all hover:scale-105 flex items-center gap-1.5 text-xs uppercase tracking-wider shrink-0">
                             <i class="fa-solid fa-phone-volume"></i> Call 911 / 112
                         </a>
                     </div>
 
                     <!-- Clinical Risk Profile Card -->
-                    <div id="resRiskSummaryCard" class="mb-8 p-5 rounded-2xl bg-white/60 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md">
+                    <div id="resRiskSummaryCard" class="mb-6 p-4 rounded-2xl bg-white/60 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md">
                         <div class="flex items-center gap-3">
-                            <div class="p-2.5 bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 rounded-xl text-xl font-black">
+                            <div class="p-2 bg-accent-indigo/10 text-accent-indigo dark:text-blue-400 rounded-xl text-lg font-black">
                                 <i class="fa-solid fa-heart-pulse"></i>
                             </div>
                             <div>
-                                <div class="text-[11px] font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Action Recommendation</div>
+                                <div class="text-[10px] font-black uppercase tracking-wider text-premium-500 dark:text-premium-400">Clinical Triage Recommendation</div>
                                 <div id="resUrgencyTimeframe" class="text-sm font-bold text-premium-900 dark:text-white">Within 2 to 3 Days</div>
                             </div>
                         </div>
@@ -234,79 +250,79 @@
                         </div>
                     </div>
                     
-                    <div id="resWarning" class="hidden mb-8 p-5 rounded-2xl bg-accent-amber/10 border border-accent-amber/20 flex items-start gap-4 transition-colors">
-                        <i class="fa-solid fa-circle-exclamation text-accent-amber dark:text-amber-400 mt-1 text-xl"></i>
-                        <p class="text-amber-800 dark:text-amber-200/80 text-sm font-bold">Low confidence score. Your symptoms are generalized and may not strongly match a specific condition.</p>
+                    <!-- Low Confidence Warning -->
+                    <div id="resWarning" class="hidden mb-6 p-4 rounded-2xl bg-accent-amber/10 border border-accent-amber/20 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-exclamation text-accent-amber dark:text-amber-400 mt-0.5 text-lg"></i>
+                        <p class="text-amber-800 dark:text-amber-200/80 text-xs font-bold leading-relaxed">Low confidence score. Your symptoms are generalized and may match multiple overlapping conditions.</p>
                     </div>
 
-                    <!-- Key Symptoms (Feature Importance) -->
-                    <div id="keySymptomsContainer" class="hidden mb-8">
-                        <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-4 flex items-center gap-3 transition-colors">
-                            <i class="fa-solid fa-key text-accent-teal"></i> Key Contributing Symptoms
+                    <!-- Key Contributing Symptoms (Feature Importance) -->
+                    <div id="keySymptomsContainer" class="hidden mb-6">
+                        <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-key text-accent-teal"></i> High-Impact Symptom Drivers
                         </h4>
-                        <div id="keySymptomsList" class="flex flex-wrap gap-2.5">
-                            <!-- Populated by JS -->
+                        <div id="keySymptomsList" class="flex flex-wrap gap-2">
+                            <!-- Injected JS -->
                         </div>
                     </div>
 
-                    <div class="space-y-8">
+                    <!-- Clinical Description & Precautions Grid -->
+                    <div class="space-y-6">
                         <div>
-                            <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-3 transition-colors">
-                                <i class="fa-solid fa-circle-info text-accent-indigo"></i> Description
+                            <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info text-accent-indigo"></i> Clinical Description
                             </h4>
-                            <p id="resDescription" class="text-premium-700 dark:text-premium-300 leading-relaxed transition-colors font-medium text-lg"></p>
+                            <p id="resDescription" class="text-premium-700 dark:text-premium-300 leading-relaxed font-medium text-sm md:text-base"></p>
                         </div>
                         
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div class="p-6 rounded-3xl bg-white/50 dark:bg-premium-800/50 border border-premium-200/50 dark:border-premium-700/50 transition-colors shadow-sm">
-                                <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-3 transition-colors">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-5 rounded-2xl bg-white/50 dark:bg-premium-800/50 border border-premium-200/50 dark:border-premium-700/50 shadow-sm">
+                                <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-2 flex items-center gap-2">
                                     <i class="fa-solid fa-shield-virus text-accent-teal"></i> Precautions
                                 </h4>
-                                <p id="resPrecautions" class="text-premium-600 dark:text-premium-300 text-sm leading-relaxed transition-colors font-medium"></p>
+                                <p id="resPrecautions" class="text-premium-700 dark:text-premium-300 text-xs font-medium leading-relaxed"></p>
                             </div>
-                            <div class="p-6 rounded-3xl bg-white/50 dark:bg-premium-800/50 border border-premium-200/50 dark:border-premium-700/50 transition-colors shadow-sm">
-                                <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-3 transition-colors">
-                                    <i class="fa-solid fa-user-doctor text-accent-purple"></i> Specialist
+                            <div class="p-5 rounded-2xl bg-white/50 dark:bg-premium-800/50 border border-premium-200/50 dark:border-premium-700/50 shadow-sm">
+                                <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-user-doctor text-accent-purple"></i> Recommended Specialist
                                 </h4>
-                                <p id="resSpecialist" class="text-premium-900 dark:text-white text-base leading-relaxed font-bold transition-colors"></p>
-                                <button class="mt-5 w-full py-3 bg-white dark:bg-premium-700 hover:bg-premium-50 dark:hover:bg-premium-600 border border-premium-200 dark:border-transparent rounded-xl text-sm text-premium-800 dark:text-white font-bold transition-all duration-300 transform hover:-translate-y-1 hover:shadow-md hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-sm">
-                                    <i class="fa-solid fa-location-dot text-accent-rose"></i> Find Nearby
-                                </button>
+                                <p id="resSpecialist" class="text-premium-900 dark:text-white font-black text-lg"></p>
                             </div>
                         </div>
-                        
-                        <!-- Secondary Predictions -->
-                        <div id="secondaryPredictionsContainer" class="hidden mt-8 space-y-4">
-                            <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-4 flex items-center gap-3 transition-colors">
-                                <i class="fa-solid fa-list-ul text-accent-amber"></i> Other Possible Conditions
+
+                        <!-- Secondary Differential Diagnosis -->
+                        <div id="secondaryPredictionsContainer" class="hidden">
+                            <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-microscope text-accent-amber"></i> Differential Diagnosis
                             </h4>
-                            <div id="secondaryPredictionsList" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="secondaryPredictionsList">
+                                <!-- Injected JS -->
                             </div>
                         </div>
-                        
-                        <!-- Chart Integration -->
-                        <div class="mt-8 p-6 rounded-3xl bg-white/50 dark:bg-premium-800/30 border border-premium-200/50 dark:border-premium-700/50 shadow-inner">
-                            <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-5 flex items-center gap-3">
+
+                        <!-- Probability Chart -->
+                        <div class="p-5 rounded-2xl bg-white/50 dark:bg-premium-800/30 border border-premium-200/50 dark:border-premium-700/50 shadow-inner">
+                            <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-4 flex items-center gap-2">
                                 <i class="fa-solid fa-chart-pie text-accent-indigo"></i> Probability Distribution
                             </h4>
-                            <div class="relative h-64 w-full">
+                            <div class="relative h-60 w-full">
                                 <canvas id="probabilityChart"></canvas>
                             </div>
                         </div>
 
-                        <!-- Actions (PDF, Diet, AI) -->
-                        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-5">
-                            <button id="downloadPdfBtn" class="w-full p-5 rounded-2xl bg-white dark:bg-premium-800 hover:bg-premium-50 dark:hover:bg-premium-700 border border-premium-200 dark:border-premium-600 flex flex-col items-center justify-center gap-3 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 active:scale-95 text-premium-800 dark:text-white font-black shadow-sm hover:shadow-lg group">
-                                <i class="fa-solid fa-file-pdf text-accent-rose text-3xl group-hover:scale-110 transition-transform"></i>
-                                <span class="text-xs uppercase tracking-wider">Download Report</span>
+                        <!-- Actions Bar (PDF, Diet, AI) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                            <button id="downloadPdfBtn" class="w-full p-4 rounded-xl bg-white dark:bg-premium-800 hover:bg-premium-50 dark:hover:bg-premium-700 border border-premium-200 dark:border-premium-600 flex flex-col items-center justify-center gap-2 text-premium-800 dark:text-white font-bold text-xs shadow-sm transition-all hover:scale-105 group">
+                                <i class="fa-solid fa-file-pdf text-accent-rose text-2xl group-hover:scale-110 transition-transform"></i>
+                                <span class="uppercase tracking-wider">Download PDF</span>
                             </button>
-                            <button id="getDietPlanBtn" class="w-full p-5 rounded-2xl bg-gradient-to-tr from-accent-teal to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white font-black shadow-[0_0_20px_rgba(20,184,166,0.4)] transition-all duration-300 transform hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)] hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-3 group">
-                                <i class="fa-solid fa-apple-whole text-3xl group-hover:animate-bounce"></i>
-                                <span class="text-xs uppercase tracking-wider">Get Diet Plan</span>
+                            <button id="getDietPlanBtn" class="w-full p-4 rounded-xl bg-gradient-to-tr from-accent-teal to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white font-bold text-xs shadow-[0_0_15px_rgba(20,184,166,0.35)] transition-all hover:scale-105 flex flex-col items-center justify-center gap-2 group">
+                                <i class="fa-solid fa-apple-whole text-2xl group-hover:animate-bounce"></i>
+                                <span class="uppercase tracking-wider">Get Diet Plan</span>
                             </button>
-                            <button id="askAiDoctorBtn" class="w-full p-5 rounded-2xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:from-blue-600 hover:to-purple-500 text-white font-black shadow-[0_0_20px_rgba(99,102,241,0.4)] transition-all duration-300 transform hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] hover:scale-105 active:scale-95 flex flex-col items-center justify-center gap-3 group">
-                                <i class="fa-solid fa-robot text-3xl group-hover:animate-pulse"></i>
-                                <span class="text-xs uppercase tracking-wider">Discuss with AI</span>
+                            <button id="askAiDoctorBtn" class="w-full p-4 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-purple hover:from-blue-600 hover:to-purple-500 text-white font-bold text-xs shadow-[0_0_15px_rgba(99,102,241,0.35)] transition-all hover:scale-105 flex flex-col items-center justify-center gap-2 group">
+                                <i class="fa-solid fa-robot text-2xl group-hover:animate-pulse"></i>
+                                <span class="uppercase tracking-wider">Discuss with AI</span>
                             </button>
                         </div>
                     </div>
@@ -325,36 +341,58 @@ document.addEventListener("DOMContentLoaded", function() {
     const symptomLabels = document.querySelectorAll('.symptom-item');
     const checkboxes = document.querySelectorAll('.symptom-checkbox');
     const selectedContainer = document.getElementById('selectedContainer');
+    const selectedTray = document.getElementById('selectedTray');
+    const selectedCountBadge = document.getElementById('selectedCountBadge');
+    const clearSelectedBtn = document.getElementById('clearSelectedBtn');
     const clearBtn = document.getElementById('clearBtn');
     const form = document.getElementById('checkerForm');
-    
+    const categoryChips = document.querySelectorAll('.category-chip');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+    const noSymptomsFound = document.getElementById('noSymptomsFound');
+
     // UI Elements for Results
     const resPlaceholder = document.getElementById('resultPlaceholder');
     const resLoading = document.getElementById('resultLoading');
     const resData = document.getElementById('resultData');
-    
-    // Quick Clinical Presets
-    const presetButtons = document.querySelectorAll('.preset-btn');
-    presetButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const rawSymptoms = this.getAttribute('data-symptoms') || '';
-            const presetList = rawSymptoms.split(',').map(s => s.trim().toLowerCase());
 
-            checkboxes.forEach(cb => {
-                const cbValLower = cb.value.trim().toLowerCase();
-                if (presetList.includes(cbValLower)) {
-                    cb.checked = true;
-                }
-            });
+    let currentCategory = 'all';
+    let currentSearch = '';
 
-            updateSelectedBadges();
+    // Multi-dimensional Filter: Category + Search Keyword
+    function applyFilter() {
+        let visibleCount = 0;
+        symptomLabels.forEach(label => {
+            const symptomName = label.getAttribute('data-name');
+            const symptomCategory = label.getAttribute('data-category');
+
+            const matchesCategory = (currentCategory === 'all' || symptomCategory === currentCategory);
+            const matchesSearch = (!currentSearch || symptomName.includes(currentSearch));
+
+            if (matchesCategory && matchesSearch) {
+                label.style.display = 'flex';
+                visibleCount++;
+            } else {
+                label.style.display = 'none';
+            }
         });
+
+        if (noSymptomsFound) {
+            if (visibleCount === 0) {
+                noSymptomsFound.classList.remove('hidden');
+            } else {
+                noSymptomsFound.classList.add('hidden');
+            }
+        }
+    }
+
+    // Search Input Listener
+    searchInput.addEventListener('input', function(e) {
+        currentSearch = e.target.value.toLowerCase().trim();
+        applyFilter();
     });
 
     // Body System Category Chip Clicks
-    const categoryChips = document.querySelectorAll('.category-chip');
-    let currentCategory = 'all';
-
     categoryChips.forEach(chip => {
         chip.addEventListener('click', function() {
             categoryChips.forEach(c => {
@@ -374,57 +412,75 @@ document.addEventListener("DOMContentLoaded", function() {
             }
 
             currentCategory = this.getAttribute('data-category');
-            symptomLabels.forEach(label => {
-                const cat = label.getAttribute('data-category');
-                if (currentCategory === 'all' || cat === currentCategory) {
-                    label.style.display = 'flex';
-                } else {
-                    label.style.display = 'none';
-                }
-            });
+            applyFilter();
         });
     });
 
-    // Search functionality
-    searchInput.addEventListener('input', function(e) {
-        const searchTerm = e.target.value.toLowerCase().trim();
-        symptomLabels.forEach(label => {
-            const symptomName = label.getAttribute('data-name');
-            if (symptomName.includes(searchTerm)) {
-                label.style.display = 'flex';
-            } else {
-                label.style.display = 'none';
-            }
+    // Reset Filter Button
+    if (resetFilterBtn) {
+        resetFilterBtn.addEventListener('click', () => {
+            currentSearch = '';
+            searchInput.value = '';
+            const allChip = document.querySelector('.category-chip[data-category="all"]');
+            if (allChip) allChip.click();
+        });
+    }
+
+    // Quick Clinical Presets
+    presetButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const rawSymptoms = this.getAttribute('data-symptoms') || '';
+            const presetList = rawSymptoms.split(',').map(s => s.trim().toLowerCase());
+
+            checkboxes.forEach(cb => {
+                const cbValLower = cb.value.trim().toLowerCase();
+                if (presetList.includes(cbValLower)) {
+                    cb.checked = true;
+                }
+            });
+
+            updateSelectedBadges();
         });
     });
-    
-    // Update selected badges
+
+    // Update Selected Badges & Accuracy Meter
     function updateSelectedBadges() {
         selectedContainer.innerHTML = '';
         let count = 0;
+
         checkboxes.forEach(cb => {
             if (cb.checked) {
                 count++;
                 const badge = document.createElement('div');
-                badge.className = 'px-4 py-2 bg-white/60 dark:bg-premium-800/80 backdrop-blur-md text-premium-900 dark:text-white rounded-xl text-sm font-bold flex items-center gap-2 animate-fade-in-up shadow-sm border border-premium-200/80 dark:border-premium-700 hover:bg-white dark:hover:bg-premium-800 hover:border-accent-indigo/50 dark:hover:border-blue-500 transition-all group glow-border';
+                badge.className = 'px-3 py-1.5 bg-white dark:bg-premium-800 text-premium-900 dark:text-white rounded-xl text-xs font-bold flex items-center gap-2 border border-premium-200 dark:border-premium-700 shadow-sm transition-all animate-fade-in-up';
                 badge.innerHTML = `
-                    <span class="w-2 h-2 rounded-full bg-accent-indigo shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
-                    ${cb.value}
-                    <button type="button" class="text-premium-400 hover:text-accent-rose transition-colors remove-badge ml-2 focus:outline-none" data-value="${cb.value}">
-                        <i class="fa-solid fa-xmark group-hover:scale-125 transition-transform"></i>
+                    <span class="w-1.5 h-1.5 rounded-full bg-accent-indigo"></span>
+                    <span class="truncate max-w-[150px]">${cb.value}</span>
+                    <button type="button" class="text-premium-400 hover:text-accent-rose transition-colors remove-badge ml-1 focus:outline-none" data-value="${cb.value}">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
                 `;
                 selectedContainer.appendChild(badge);
             }
         });
-        
+
+        // Show/Hide Tray
+        if (selectedTray) {
+            if (count > 0) {
+                selectedTray.classList.remove('hidden');
+                if (selectedCountBadge) selectedCountBadge.textContent = count;
+            } else {
+                selectedTray.classList.add('hidden');
+            }
+        }
+
         // Update Progress Bar
         const accBar = document.getElementById('accuracyBar');
         const countTxt = document.getElementById('symptomCountText');
         const accTxt = document.getElementById('accuracyText');
-        
+
         countTxt.textContent = `${count} Selected`;
-        
+
         if (count === 0) {
             accBar.style.width = '0%';
             accBar.className = 'h-full bg-premium-300 dark:bg-premium-600 transition-all duration-500';
@@ -434,22 +490,23 @@ document.addEventListener("DOMContentLoaded", function() {
             accBar.style.width = '33%';
             accBar.className = 'h-full bg-accent-rose transition-all duration-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]';
             accTxt.textContent = 'Low Accuracy';
-            accTxt.className = 'text-accent-rose';
+            accTxt.className = 'text-accent-rose font-bold';
         } else if (count < 5) {
             accBar.style.width = '66%';
             accBar.className = 'h-full bg-accent-amber transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]';
             accTxt.textContent = 'Moderate Accuracy';
-            accTxt.className = 'text-accent-amber';
+            accTxt.className = 'text-accent-amber font-bold';
         } else {
             accBar.style.width = '100%';
             accBar.className = 'h-full bg-accent-teal transition-all duration-500 shadow-[0_0_15px_rgba(20,184,166,0.6)]';
-            accTxt.textContent = 'High Accuracy';
-            accTxt.className = 'text-accent-teal';
+            accTxt.textContent = 'High Clinical Precision';
+            accTxt.className = 'text-accent-teal font-bold';
         }
-        
+
         // Add event listeners to remove buttons
         document.querySelectorAll('.remove-badge').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
                 const val = this.getAttribute('data-value');
                 const targetCb = document.querySelector(`.symptom-checkbox[value="${val}"]`);
                 if (targetCb) {
@@ -459,31 +516,53 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         });
     }
-    
+
     checkboxes.forEach(cb => {
         cb.addEventListener('change', updateSelectedBadges);
     });
-    
-    clearBtn.addEventListener('click', () => {
-        checkboxes.forEach(cb => cb.checked = false);
-        updateSelectedBadges();
-    });
-    
+
+    if (clearSelectedBtn) {
+        clearSelectedBtn.addEventListener('click', () => {
+            checkboxes.forEach(cb => cb.checked = false);
+            updateSelectedBadges();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            checkboxes.forEach(cb => cb.checked = false);
+            currentSearch = '';
+            searchInput.value = '';
+            const allChip = document.querySelector('.category-chip[data-category="all"]');
+            if (allChip) allChip.click();
+            updateSelectedBadges();
+        });
+    }
+
     // Form Submission (AJAX)
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
+
         const errorAlert = document.getElementById('errorAlert');
         const errorText = document.getElementById('errorText');
         errorAlert.classList.add('hidden');
-        
-        // Show Loading
+
+        let checkedCount = 0;
+        checkboxes.forEach(cb => { if (cb.checked) checkedCount++; });
+
+        if (checkedCount === 0) {
+            errorText.textContent = "Please select at least one clinical biomarker or symptom.";
+            errorAlert.classList.remove('hidden');
+            return;
+        }
+
+        // Show Loading State
         resPlaceholder.classList.add('hidden');
         resData.classList.add('hidden');
         resLoading.classList.remove('hidden');
-        
+
         const formData = new FormData(form);
-        
+
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -493,23 +572,23 @@ document.addEventListener("DOMContentLoaded", function() {
                     'X-CSRFToken': formData.get('csrfmiddlewaretoken')
                 }
             });
-            
+
             const data = await response.json();
-            
+
             if (data.success) {
-                // Populate Results
+                // Populate Diagnostic Results
                 document.getElementById('resDisease').textContent = data.predicted_disease;
                 document.getElementById('resConfidence').textContent = `${data.confidence_score}%`;
                 document.getElementById('resSeverity').textContent = data.severity;
                 document.getElementById('resDescription').textContent = data.description;
                 document.getElementById('resPrecautions').textContent = data.precautions;
                 document.getElementById('resSpecialist').textContent = data.specialist;
-                
-                // Risk Tier badge
+
+                // Risk Tier Badge
                 const riskEl = document.getElementById('resRiskTier');
                 if (riskEl) {
                     riskEl.textContent = `Risk: ${data.risk_tier || 'Moderate'}`;
-                    riskEl.className = 'px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-xl border transition-colors ';
+                    riskEl.className = 'px-3.5 py-1 text-xs font-black uppercase tracking-widest rounded-xl border transition-colors ';
                     if (data.risk_tier === 'CRITICAL') {
                         riskEl.classList.add('bg-rose-500/20', 'text-rose-600', 'border-rose-500/30', 'animate-pulse');
                     } else if (data.risk_tier === 'HIGH') {
@@ -520,13 +599,13 @@ document.addEventListener("DOMContentLoaded", function() {
                         riskEl.classList.add('bg-emerald-500/20', 'text-emerald-600', 'border-emerald-500/30');
                     }
                 }
-                
+
                 // Urgency & Risk summary card
                 const urgencyEl = document.getElementById('resUrgencyTimeframe');
                 if (urgencyEl) urgencyEl.textContent = data.urgency_timeframe || 'Within 2 to 3 Days';
                 const summaryEl = document.getElementById('resRiskSummaryText');
                 if (summaryEl) summaryEl.textContent = data.risk_summary || 'Outpatient consultation recommended.';
-                
+
                 // Emergency Triage Alert
                 const emAlert = document.getElementById('resEmergencyAlert');
                 if (emAlert) {
@@ -539,7 +618,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         if (data.emergency_flags && data.emergency_flags.length > 0) {
                             data.emergency_flags.forEach(flag => {
                                 flagContainer.innerHTML += `
-                                    <span class="px-3 py-1 bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 text-xs font-bold rounded-lg border border-red-300 dark:border-red-800/60 flex items-center gap-1.5">
+                                    <span class="px-2.5 py-1 bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 text-xs font-bold rounded-lg border border-red-300 dark:border-red-800/60 flex items-center gap-1.5">
                                         <i class="fa-solid fa-circle-exclamation text-red-600"></i> ${flag.flag}
                                     </span>
                                 `;
@@ -549,13 +628,13 @@ document.addEventListener("DOMContentLoaded", function() {
                         emAlert.classList.add('hidden');
                     }
                 }
-                
+
                 if (data.low_confidence) {
                     document.getElementById('resWarning').classList.remove('hidden');
                 } else {
                     document.getElementById('resWarning').classList.add('hidden');
                 }
-                
+
                 // Key Symptoms
                 const keyContainer = document.getElementById('keySymptomsContainer');
                 const keyList = document.getElementById('keySymptomsList');
@@ -564,9 +643,9 @@ document.addEventListener("DOMContentLoaded", function() {
                     data.key_symptoms.forEach(sym => {
                         const importancePct = (sym.importance * 100).toFixed(1);
                         keyList.innerHTML += `
-                            <div class="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-lg text-sm flex items-center gap-2 shadow-sm">
-                                <span class="font-semibold">${sym.name}</span>
-                                <span class="text-xs opacity-75">(${importancePct}%)</span>
+                            <div class="px-3 py-1 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                <span>${sym.name}</span>
+                                <span class="text-[10px] opacity-75">(${importancePct}%)</span>
                             </div>
                         `;
                     });
@@ -574,8 +653,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 } else {
                     keyContainer.classList.add('hidden');
                 }
-                
-                // Secondary Predictions
+
+                // Secondary Differential Predictions
                 const secContainer = document.getElementById('secondaryPredictionsContainer');
                 const secList = document.getElementById('secondaryPredictionsList');
                 if (data.top_3 && data.top_3.length > 1) {
@@ -583,47 +662,36 @@ document.addEventListener("DOMContentLoaded", function() {
                     let hasSecondary = false;
                     for (let i = 1; i < data.top_3.length; i++) {
                         const condition = data.top_3[i];
-                        if (condition.confidence > 2.0) { // Only show if > 2% confidence
+                        if (condition.confidence > 2.0) {
                             hasSecondary = true;
                             secList.innerHTML += `
-                                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 transition-colors flex justify-between items-center">
+                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 flex justify-between items-center">
                                     <div>
-                                        <h5 class="font-bold text-slate-900 dark:text-white text-sm">${condition.name}</h5>
-                                        <span class="text-xs text-slate-500">${condition.specialist}</span>
+                                        <h5 class="font-bold text-slate-900 dark:text-white text-xs">${condition.name}</h5>
+                                        <span class="text-[10px] text-slate-500">${condition.specialist}</span>
                                     </div>
-                                    <div class="px-2 py-1 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-lg border border-amber-200 dark:border-amber-500/20">
+                                    <div class="px-2 py-0.5 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-lg border border-amber-200 dark:border-amber-500/20">
                                         ${condition.confidence}%
                                     </div>
                                 </div>
                             `;
                         }
                     }
-                    if (hasSecondary) {
-                        if (secContainer) secContainer.classList.remove('hidden');
-                    } else {
-                        if (secContainer) secContainer.classList.add('hidden');
-                    }
-                } else {
-                    if (secContainer) secContainer.classList.add('hidden');
+                    if (hasSecondary && secContainer) secContainer.classList.remove('hidden');
+                    else if (secContainer) secContainer.classList.add('hidden');
+                } else if (secContainer) {
+                    secContainer.classList.add('hidden');
                 }
-                
-                // Colorize confidence
-                const confEl = document.getElementById('resConfidence');
-                confEl.className = 'text-2xl font-black'; // Reset
-                if (data.confidence_score >= 80) confEl.classList.add('text-emerald-600', 'dark:text-emerald-400');
-                else if (data.confidence_score >= 50) confEl.classList.add('text-amber-600', 'dark:text-amber-400');
-                else confEl.classList.add('text-red-600', 'dark:text-red-400');
-                
-                // Render Chart.js
+
+                // Render Chart.js Distribution
                 if (window.probabilityChartInstance) {
                     window.probabilityChartInstance.destroy();
                 }
                 const ctx = document.getElementById('probabilityChart').getContext('2d');
-                
                 const isDark = document.documentElement.classList.contains('dark');
-                const textColor = isDark ? '#94a3b8' : '#64748b'; // premium-400 : premium-500
+                const textColor = isDark ? '#94a3b8' : '#64748b';
                 const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
-                
+
                 window.probabilityChartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
@@ -632,55 +700,26 @@ document.addEventListener("DOMContentLoaded", function() {
                             label: 'Probability (%)',
                             data: data.chart_data,
                             backgroundColor: [
-                                'rgba(99, 102, 241, 0.8)',  // accent-indigo
-                                'rgba(168, 85, 247, 0.8)',  // accent-purple
-                                'rgba(20, 184, 166, 0.8)',  // accent-teal
-                                'rgba(245, 158, 11, 0.8)',  // accent-amber
-                                'rgba(244, 63, 94, 0.8)'    // accent-rose
+                                'rgba(99, 102, 241, 0.85)',
+                                'rgba(168, 85, 247, 0.85)',
+                                'rgba(20, 184, 166, 0.85)',
+                                'rgba(245, 158, 11, 0.85)',
+                                'rgba(244, 63, 94, 0.85)'
                             ],
-                            borderColor: [
-                                'rgb(99, 102, 241)',
-                                'rgb(168, 85, 247)',
-                                'rgb(20, 184, 166)',
-                                'rgb(245, 158, 11)',
-                                'rgb(244, 63, 94)'
-                            ],
-                            borderWidth: 1,
-                            borderRadius: 4
+                            borderRadius: 6
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-                                titleColor: isDark ? '#fff' : '#000',
-                                bodyColor: isDark ? '#cbd5e1' : '#475569',
-                                borderColor: isDark ? '#334155' : '#e2e8f0',
-                                borderWidth: 1
-                            }
-                        },
+                        plugins: { legend: { display: false } },
                         scales: {
-                            y: {
-                                beginAtZero: true,
-                                max: 100,
-                                grid: { color: gridColor },
-                                ticks: { color: textColor }
-                            },
-                            x: {
-                                grid: { display: false },
-                                ticks: { 
-                                    color: textColor,
-                                    maxRotation: 45,
-                                    minRotation: 0
-                                }
-                            }
+                            y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
+                            x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 35 } }
                         }
                     }
                 });
-                
+
                 // Add PDF Download Listener
                 const downloadPdfBtn = document.getElementById('downloadPdfBtn');
                 if (downloadPdfBtn) {
@@ -695,56 +734,55 @@ document.addEventListener("DOMContentLoaded", function() {
                     });
                 }
 
-                
                 // Bind Diet Plan Button
                 const getDietPlanBtn = document.getElementById('getDietPlanBtn');
                 if (getDietPlanBtn) {
                     const newDietBtn = getDietPlanBtn.cloneNode(true);
                     getDietPlanBtn.parentNode.replaceChild(newDietBtn, getDietPlanBtn);
-                    
                     newDietBtn.addEventListener('click', () => {
-                        const msg = `I was just diagnosed with **${data.predicted_disease}**. Please provide a detailed 7-day diet and lifestyle plan tailored to help manage or recover from this condition. Structure it clearly using markdown.`;
+                        const msg = `I was just diagnosed with **${data.predicted_disease}** (Confidence: ${data.confidence_score}%). Please provide a comprehensive 7-day nutritional guidance and recovery plan using Markdown.`;
                         if (typeof window.openAIChat === 'function') {
                             window.openAIChat(msg);
+                        } else {
+                            alert("AI Consultation is currently offline.");
                         }
                     });
                 }
-                
+
                 // Bind AI Doctor Button
                 const askAiDoctorBtn = document.getElementById('askAiDoctorBtn');
                 if (askAiDoctorBtn) {
-                    // Remove old listeners by cloning
-                    const newBtn = askAiDoctorBtn.cloneNode(true);
-                    askAiDoctorBtn.parentNode.replaceChild(newBtn, askAiDoctorBtn);
-                    
-                    newBtn.addEventListener('click', () => {
-                        const msg = `I just used the symptom checker and got a prediction of **${data.predicted_disease}** with ${data.confidence_score}% confidence. My symptoms were: ${formData.getAll('symptoms').join(', ')}. Can you give me more details about this condition and what I should do next?`;
+                    const newAiBtn = askAiDoctorBtn.cloneNode(true);
+                    askAiDoctorBtn.parentNode.replaceChild(newAiBtn, askAiDoctorBtn);
+                    newAiBtn.addEventListener('click', () => {
+                        const msg = `Hello Doctor, my symptom check diagnosed **${data.predicted_disease}** (${data.confidence_score}% confidence). Can you explain what this condition is, what specialists I should consult, and what diagnostic confirmation tests I will need?`;
                         if (typeof window.openAIChat === 'function') {
                             window.openAIChat(msg);
+                        } else {
+                            alert("AI Consultation is currently offline.");
                         }
                     });
                 }
-                
-                // Show Results
+
+                // Switch Views
                 resLoading.classList.add('hidden');
                 resData.classList.remove('hidden');
-                
+
             } else {
-                // Show Error
                 resLoading.classList.add('hidden');
                 resPlaceholder.classList.remove('hidden');
-                errorText.textContent = data.error || 'An unexpected error occurred.';
+                errorText.textContent = data.error || "An error occurred during diagnosis.";
                 errorAlert.classList.remove('hidden');
             }
-            
-        } catch (error) {
-            console.error('Error:', error);
+
+        } catch (err) {
+            console.error(err);
             resLoading.classList.add('hidden');
             resPlaceholder.classList.remove('hidden');
-            errorText.textContent = 'Network error. Please try again.';
+            errorText.textContent = "Server communication failure. Please check connection and try again.";
             errorAlert.classList.remove('hidden');
         }
     });
 });
 </script>
-{% endblock extra_js %}
+{% endblock %}
