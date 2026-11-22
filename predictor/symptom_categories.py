@@ -95,6 +95,33 @@ BODY_SYSTEM_CATEGORIES = [
     }
 ]
 
+CLINICAL_PRESETS = [
+    {
+        'id': 'cold_flu',
+        'label': 'Cold & Influenza',
+        'icon': 'fa-solid fa-temperature-arrow-up',
+        'symptoms': ['Fever', 'Cough', 'Fatigue', 'Headache', 'Chills', 'Nasal Congestion']
+    },
+    {
+        'id': 'cardiac',
+        'label': 'Cardiac Discomfort',
+        'icon': 'fa-solid fa-heart-crack',
+        'symptoms': ['Sharp Chest Pain', 'Shortness Of Breath', 'Palpitations', 'Dizziness']
+    },
+    {
+        'id': 'gastric',
+        'label': 'Digestive Disturbance',
+        'icon': 'fa-solid fa-apple-whole',
+        'symptoms': ['Sharp Abdominal Pain', 'Vomiting', 'Nausea', 'Diarrhea', 'Stomach Bloating']
+    },
+    {
+        'id': 'migraine',
+        'label': 'Headache & Migraine',
+        'icon': 'fa-solid fa-bolt',
+        'symptoms': ['Headache', 'Dizziness', 'Sensitivity To Light', 'Sensitivity To Sound', 'Nausea']
+    }
+]
+
 
 def classify_symptom(symptom_name):
     """
@@ -106,3 +133,36 @@ def classify_symptom(symptom_name):
         if kws and any(kw in name_lower for kw in kws):
             return cat['id']
     return 'general'
+
+
+def get_categorized_symptoms_data(symptoms_queryset):
+    """
+    Enriches a queryset of symptoms with category metadata and builds category counts.
+    Returns:
+      - categorized_symptoms: list of objects with .id, .name, .category
+      - categories: list of categories with dynamic counts
+      - presets: list of clinical preset packages
+    """
+    categorized_symptoms = []
+    category_counts = {cat['id']: 0 for cat in BODY_SYSTEM_CATEGORIES}
+    total_count = 0
+
+    for s in symptoms_queryset:
+        cat_id = classify_symptom(s.name)
+        categorized_symptoms.append({
+            'id': s.id,
+            'name': s.name,
+            'category': cat_id
+        })
+        category_counts[cat_id] = category_counts.get(cat_id, 0) + 1
+        total_count += 1
+
+    category_counts['all'] = total_count
+
+    categories_with_counts = []
+    for cat in BODY_SYSTEM_CATEGORIES:
+        cat_copy = dict(cat)
+        cat_copy['count'] = category_counts.get(cat['id'], 0)
+        categories_with_counts.append(cat_copy)
+
+    return categorized_symptoms, categories_with_counts, CLINICAL_PRESETS
