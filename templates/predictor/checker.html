@@ -54,6 +54,26 @@
                                class="glass-input w-full pl-12 pr-5 py-4 rounded-2xl text-premium-900 dark:text-white placeholder-premium-400/70 dark:placeholder-premium-500 relative z-0 font-medium">
                     </div>
                     
+                    <!-- Body System Category Filter Chips -->
+                    <div class="mb-5">
+                        <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2.5">
+                            <span><i class="fa-solid fa-filter text-accent-teal mr-1.5"></i> Anatomical Body Systems</span>
+                            <span id="categoryCountIndicator" class="text-[10px] font-bold text-premium-400">{{ total_symptoms_count }} Biomarkers</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scrollbar p-1" id="categoryChips">
+                            {% for cat in categories %}
+                            <button type="button" class="category-chip px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer {% if cat.id == 'all' %}active bg-accent-indigo text-white border-accent-indigo shadow-sm shadow-accent-indigo/30{% else %}bg-white/60 dark:bg-premium-800/40 text-premium-600 dark:text-premium-300 border-premium-200/80 dark:border-premium-700/80 hover:border-accent-indigo/60 dark:hover:border-blue-500{% endif %}"
+                                    data-category="{{ cat.id }}">
+                                <i class="{{ cat.icon }} text-xs"></i>
+                                <span>{{ cat.name }}</span>
+                                <span class="px-1.5 py-0.5 rounded-md {% if cat.id == 'all' %}bg-white/20 text-white{% else %}bg-premium-100 dark:bg-premium-700 text-premium-500 dark:text-premium-400{% endif %} text-[10px] font-mono">
+                                    {{ cat.count }}
+                                </span>
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
                     <!-- Progress Bar for Accuracy -->
                     <div class="mb-6">
                         <div class="flex justify-between text-[11px] font-black uppercase tracking-widest mb-2 text-premium-500 dark:text-premium-400">
@@ -75,7 +95,7 @@
                         <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/80 dark:to-premium-800/80 pointer-events-none h-16 bottom-0 z-10 sticky"></div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8" id="symptomsList">
                             {% for symptom in symptoms %}
-                            <label class="symptom-item group flex items-center gap-3 p-4 rounded-xl border border-premium-200/70 dark:border-premium-700/50 bg-white/60 dark:bg-premium-800/40 hover:bg-white dark:hover:bg-premium-800 hover:shadow-sm hover:border-accent-indigo/50 dark:hover:border-blue-500/50 cursor-pointer transition-all duration-300 relative overflow-hidden has-[:checked]:bg-accent-indigo/5 dark:has-[:checked]:bg-blue-900/20 has-[:checked]:border-accent-indigo dark:has-[:checked]:border-blue-400 has-[:checked]:shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+                            <label class="symptom-item group flex items-center gap-3 p-4 rounded-xl" data-category="{{ symptom.category }}" border border-premium-200/70 dark:border-premium-700/50 bg-white/60 dark:bg-premium-800/40 hover:bg-white dark:hover:bg-premium-800 hover:shadow-sm hover:border-accent-indigo/50 dark:hover:border-blue-500/50 cursor-pointer transition-all duration-300 relative overflow-hidden has-[:checked]:bg-accent-indigo/5 dark:has-[:checked]:bg-blue-900/20 has-[:checked]:border-accent-indigo dark:has-[:checked]:border-blue-400 has-[:checked]:shadow-[0_0_15px_rgba(99,102,241,0.15)]">
                                 <div class="absolute inset-0 bg-gradient-to-r from-accent-indigo/0 via-accent-indigo/5 to-accent-purple/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-x-[-100%] group-hover:translate-x-[100%]"></div>
                                 <input type="checkbox" name="symptoms" value="{{ symptom.name }}" class="symptom-checkbox peer w-5 h-5 rounded-md border-premium-300 dark:border-premium-600 text-accent-indigo dark:text-blue-500 focus:ring-accent-indigo focus:ring-offset-0 bg-white dark:bg-premium-700 transition-all cursor-pointer shadow-sm">
                                 <span class="text-premium-700 dark:text-premium-300 font-medium select-none transition-colors peer-checked:text-accent-indigo dark:peer-checked:text-blue-300 peer-checked:font-bold relative z-10">{{ symptom.name }}</span>
@@ -314,6 +334,40 @@ document.addEventListener("DOMContentLoaded", function() {
             });
 
             updateSelectedBadges();
+        });
+    });
+
+    // Body System Category Chip Clicks
+    const categoryChips = document.querySelectorAll('.category-chip');
+    let currentCategory = 'all';
+
+    categoryChips.forEach(chip => {
+        chip.addEventListener('click', function() {
+            categoryChips.forEach(c => {
+                c.classList.remove('active', 'bg-accent-indigo', 'text-white', 'border-accent-indigo', 'shadow-sm', 'shadow-accent-indigo/30');
+                c.classList.add('bg-white/60', 'dark:bg-premium-800/40', 'text-premium-600', 'dark:text-premium-300', 'border-premium-200/80', 'dark:border-premium-700/80');
+                const badge = c.querySelector('span:last-child');
+                if (badge) {
+                    badge.className = 'px-1.5 py-0.5 rounded-md bg-premium-100 dark:bg-premium-700 text-premium-500 dark:text-premium-400 text-[10px] font-mono';
+                }
+            });
+
+            this.classList.add('active', 'bg-accent-indigo', 'text-white', 'border-accent-indigo', 'shadow-sm', 'shadow-accent-indigo/30');
+            this.classList.remove('bg-white/60', 'dark:bg-premium-800/40', 'text-premium-600', 'dark:text-premium-300', 'border-premium-200/80', 'dark:border-premium-700/80');
+            const activeBadge = this.querySelector('span:last-child');
+            if (activeBadge) {
+                activeBadge.className = 'px-1.5 py-0.5 rounded-md bg-white/20 text-white text-[10px] font-mono';
+            }
+
+            currentCategory = this.getAttribute('data-category');
+            symptomLabels.forEach(label => {
+                const cat = label.getAttribute('data-category');
+                if (currentCategory === 'all' || cat === currentCategory) {
+                    label.style.display = 'flex';
+                } else {
+                    label.style.display = 'none';
+                }
+            });
         });
     });
 
