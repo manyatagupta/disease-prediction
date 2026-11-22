@@ -85,10 +85,24 @@
                         </div>
                     </div>
                     
-                    <!-- Selected Symptoms Badges -->
-                    <div id="selectedContainer" class="flex flex-wrap gap-2.5 mb-8 empty:hidden">
-                        <!-- Badges injected here via JS -->
+                    <!-- Selected Symptoms Tag Tray -->
+                    <div id="selectedTray" class="hidden mb-6 p-4 rounded-2xl bg-accent-indigo/5 dark:bg-blue-950/20 border border-accent-indigo/20 dark:border-blue-800/30">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black uppercase tracking-wider text-accent-indigo dark:text-blue-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-check"></i> Selected Biomarkers
+                                </span>
+                                <span id="selectedCountBadge" class="px-2 py-0.5 rounded-full bg-accent-indigo text-white text-[10px] font-black">0</span>
+                            </div>
+                            <button type="button" id="clearSelectedBtn" class="text-[10px] font-bold text-premium-400 hover:text-accent-rose transition-colors uppercase tracking-wider">
+                                Clear Selected
+                            </button>
+                        </div>
+                        <div id="selectedContainer" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto custom-scrollbar">
+                            <!-- Injected badges -->
+                        </div>
                     </div>
+
 
                     <!-- Symptoms List -->
                     <div class="bg-white/40 dark:bg-premium-800/20 border border-premium-200/50 dark:border-premium-700/30 rounded-2xl p-5 h-[420px] overflow-y-auto custom-scrollbar mb-8 transition-colors shadow-inner relative">
