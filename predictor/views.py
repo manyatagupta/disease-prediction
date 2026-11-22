@@ -17,6 +17,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Avg, Q
 from django.http import JsonResponse, HttpResponse
 from .pdf_generator import generate_prediction_pdf
+from .symptom_categories import get_categorized_symptoms_data
 
 def home_view(request):
     return render(request, 'predictor/home.html')
@@ -234,7 +235,15 @@ def checker_view(request):
             
         return render(request, 'predictor/results.html', context)
         
-    return render(request, 'predictor/checker.html', {'symptoms': symptoms})
+    symptoms_qs = Symptom.objects.all().order_by('name')
+    categorized_symptoms, categories, presets = get_categorized_symptoms_data(symptoms_qs)
+    
+    return render(request, 'predictor/checker.html', {
+        'symptoms': categorized_symptoms,
+        'categories': categories,
+        'presets': presets,
+        'total_symptoms_count': len(categorized_symptoms)
+    })
 
 @login_required
 def submit_feedback(request):
