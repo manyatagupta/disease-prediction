@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from .apps import PredictorConfig
 from .models import Disease
+from .differential_matrix import build_differential_matrix
 
 
 class PredictionError(Exception):
@@ -305,8 +306,8 @@ def make_prediction(selected_symptoms):
     class_probs.sort(key=lambda x: x[1], reverse=True)
     top_5 = class_probs[:5]
 
-    confidence_score = round(top_5[0][1] * 100, 2)
-    low_confidence_warning = confidence_score < 30.0
+    confidence_score = float(round(float(top_5[0][1]) * 100, 2))
+    low_confidence_warning = bool(confidence_score < 30.0)
 
     # 4. Identify Key Contributing Symptoms
     key_symptoms = []
@@ -314,7 +315,7 @@ def make_prediction(selected_symptoms):
         selected_importances = []
         for s in all_symptoms:
             if s in matched_features and s in feature_importances:
-                selected_importances.append({'name': s.title(), 'importance': feature_importances[s]})
+                selected_importances.append({'name': str(s).title(), 'importance': float(feature_importances[s])})
 
         selected_importances.sort(key=lambda x: x['importance'], reverse=True)
         key_symptoms = selected_importances[:4]
@@ -322,21 +323,21 @@ def make_prediction(selected_symptoms):
     # 5. Fetch Differential Diagnosis Info
     top_3 = []
     for i in range(min(4, len(top_5))):
-        d_name = top_5[i][0]
-        d_conf = round(top_5[i][1] * 100, 2)
+        d_name = str(top_5[i][0])
+        d_conf = float(round(float(top_5[i][1]) * 100, 2))
         d_obj = Disease.objects.filter(name=d_name).first()
         if d_obj:
             top_3.append({
                 'name': d_name,
                 'confidence': d_conf,
-                'severity': getattr(d_obj, 'severity', 'Moderate'),
-                'description': d_obj.description,
-                'precautions': d_obj.precautions,
-                'specialist': getattr(d_obj, 'recommended_doctor', 'General Physician')
+                'severity': str(getattr(d_obj, 'severity', 'Moderate')),
+                'description': str(d_obj.description) if d_obj.description else '',
+                'precautions': str(d_obj.precautions) if d_obj.precautions else '',
+                'specialist': str(getattr(d_obj, 'recommended_doctor', 'General Physician') or 'General Physician')
             })
 
-    chart_labels = json.dumps([x[0] for x in top_5])
-    chart_data = json.dumps([round(x[1] * 100, 2) for x in top_5])
+    chart_labels = json.dumps([str(x[0]) for x in top_5])
+    chart_data = json.dumps([round(float(x[1]) * 100, 2) for x in top_5])
 
     disease_obj = Disease.objects.filter(name=predicted_disease).first()
     disease_severity = getattr(disease_obj, 'severity', 'Moderate') if disease_obj else 'Moderate'
@@ -350,11 +351,19 @@ def make_prediction(selected_symptoms):
         disease_severity=disease_severity
     )
 
+    # 7. Comparative Differential Diagnostic Matrix
+    differential_matrix = build_differential_matrix(
+        selected_symptoms=selected_symptoms,
+        top_candidates=top_3,
+        all_symptoms=all_symptoms
+    )
+
     return {
         'predicted_disease': predicted_disease,
         'confidence_score': confidence_score,
         'disease_obj': disease_obj,
         'top_3': top_3,
+        'differential_matrix': differential_matrix,
         'chart_labels': chart_labels,
         'chart_data': chart_data,
         'low_confidence_warning': low_confidence_warning,
