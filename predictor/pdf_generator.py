@@ -288,6 +288,7 @@ def generate_prediction_pdf(history_item, request_user=None):
 
     # Attempt differential diagnosis using make_prediction
     differential_list = []
+    differential_matrix = None
     key_symptoms = []
     low_confidence_flag = confidence_score < 40.0
     is_emergency = False
@@ -301,6 +302,7 @@ def generate_prediction_pdf(history_item, request_user=None):
         pred_res = make_prediction(raw_symptoms)
         if pred_res:
             differential_list = pred_res.get('top_3', [])
+            differential_matrix = pred_res.get('differential_matrix')
             key_symptoms = pred_res.get('key_symptoms', [])
             low_confidence_flag = pred_res.get('low_confidence_warning', low_confidence_flag)
             is_emergency = pred_res.get('is_emergency', False)
@@ -572,9 +574,135 @@ def generate_prediction_pdf(history_item, request_user=None):
     story.append(Spacer(1, 10))
 
     # ---------------------------------------------------------
-    # 7. DIFFERENTIAL DIAGNOSIS TABLE
+    # 7. COMPARATIVE DIFFERENTIAL DIAGNOSIS MATRIX
     # ---------------------------------------------------------
-    if differential_list:
+    if differential_matrix and differential_matrix.get('candidates'):
+        story.append(Paragraph("4. COMPARATIVE DIFFERENTIAL DIAGNOSIS MATRIX", styles['section_title']))
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=5, spaceBefore=2))
+
+        # Executive Clinical Summary Callout
+        exec_summary = differential_matrix.get('executive_summary', '')
+        if exec_summary:
+            clean_summary = exec_summary.replace('**', '').replace('*', '')
+            summary_table = Table(
+                [[Paragraph(f"<b>Clinical Rationale:</b> {clean_summary}", styles['body_text'])]],
+                colWidths=[printable_width]
+            )
+            summary_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+                ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+                ('LINEBEFORE', (0, 0), (0, -1), 3, colors.HexColor('#0284c7')),
+                ('TOPPADDING', (0, 0), (-1, -1), 5),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+                ('LEFTPADDING', (0, 0), (-1, -1), 8),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ]))
+            story.append(summary_table)
+            story.append(Spacer(1, 6))
+
+        # Candidate Overview Table
+        diff_table_data = [
+            [
+                Paragraph("<b>Rank</b>", styles['table_header']),
+                Paragraph("<b>Candidate Condition</b>", styles['table_header']),
+                Paragraph("<b>Confidence</b>", styles['table_header']),
+                Paragraph("<b>Concordance</b>", styles['table_header']),
+                Paragraph("<b>Specialist</b>", styles['table_header']),
+                Paragraph("<b>Severity</b>", styles['table_header']),
+            ]
+        ]
+
+        for idx, cand in enumerate(differential_matrix.get('candidates', []), 1):
+            c_name = cand.get('name', 'Unknown')
+            c_conf = cand.get('confidence', 0.0)
+            c_match = cand.get('match_rate', 0.0)
+            c_spec = cand.get('specialist', 'General Physician')
+            c_sev = cand.get('severity', 'Moderate')
+
+            if idx == 1:
+                r_text = f"<b>#{idx} (Primary)</b>"
+                name_text = f"<b>{c_name}</b><br/><font color='#64748b' size='6.5'>{cand.get('system', '')}</font>"
+                conf_text = f"<b>{c_conf}%</b>"
+                match_text = f"<b>{c_match}%</b>"
+            else:
+                r_text = f"#{idx}"
+                name_text = f"{c_name}<br/><font color='#64748b' size='6.5'>{cand.get('system', '')}</font>"
+                conf_text = f"{c_conf}%"
+                match_text = f"{c_match}%"
+
+            diff_table_data.append([
+                Paragraph(r_text, styles['table_cell']),
+                Paragraph(name_text, styles['table_cell']),
+                Paragraph(conf_text, styles['table_cell']),
+                Paragraph(match_text, styles['table_cell']),
+                Paragraph(c_spec, styles['table_cell']),
+                Paragraph(c_sev, styles['table_cell']),
+            ])
+
+        col_w = [
+            printable_width * 0.12,
+            printable_width * 0.34,
+            printable_width * 0.13,
+            printable_width * 0.13,
+            printable_width * 0.16,
+            printable_width * 0.12
+        ]
+        diff_table = Table(diff_table_data, colWidths=col_w)
+        diff_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#f0f9ff'), colors.HexColor('#ffffff')]),
+            ('TOPPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+        ]))
+        story.append(diff_table)
+        story.append(Spacer(1, 6))
+
+        # Confirmatory Diagnostic Roadmap Table
+        roadmap_data = [
+            [
+                Paragraph("<b>Condition</b>", styles['table_header']),
+                Paragraph("<b>Differentiating Feature & Pertinent Negatives</b>", styles['table_header']),
+                Paragraph("<b>Confirmatory Diagnostic Roadmap</b>", styles['table_header']),
+            ]
+        ]
+
+        for cand in differential_matrix.get('candidates', [])[:3]:
+            negs_str = ", ".join(cand.get('pertinent_negatives', [])) or "None reported"
+            diff_feat = f"<b>Feature:</b> {cand.get('distinguishing_factor', '')}<br/><b>Absent Pertinent Hallmarks:</b> <font color='#b91c1c'>{negs_str}</font>"
+            tests_str = "<br/>• ".join([""] + cand.get('tests', []))
+
+            roadmap_data.append([
+                Paragraph(f"<b>{cand.get('name')}</b>", styles['table_cell']),
+                Paragraph(diff_feat, styles['table_cell']),
+                Paragraph(f"<font color='#0369a1'><b>Recommended Tests:</b></font>{tests_str}", styles['table_cell']),
+            ])
+
+        roadmap_col_w = [
+            printable_width * 0.22,
+            printable_width * 0.44,
+            printable_width * 0.34
+        ]
+        roadmap_table = Table(roadmap_data, colWidths=roadmap_col_w)
+        roadmap_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0f766e')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#f0fdfa'), colors.HexColor('#ffffff')]),
+            ('TOPPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+        ]))
+        story.append(roadmap_table)
+        story.append(Spacer(1, 10))
+
+    elif differential_list:
         story.append(Paragraph("4. DIFFERENTIAL DIAGNOSIS (TOP CANDIDATES)", styles['section_title']))
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=5, spaceBefore=2))
 
