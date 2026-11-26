@@ -290,10 +290,78 @@
                             </div>
                         </div>
 
-                        <!-- Secondary Differential Diagnosis -->
-                        <div id="secondaryPredictionsContainer" class="hidden">
+                        <!-- Comparative Differential Diagnostic Matrix -->
+                        <div id="differentialMatrixContainer" class="hidden mb-6 p-5 rounded-2xl bg-white/60 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm transition-all duration-300 backdrop-blur-md">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-premium-200/50 dark:border-premium-700/50">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="px-2.5 py-0.5 rounded bg-accent-amber/10 text-accent-amber dark:text-amber-400 text-[10px] font-black uppercase tracking-wider border border-accent-amber/20">Clinical Decision Support</span>
+                                        <span class="text-xs font-bold text-premium-500">Multi-Condition Analysis</span>
+                                    </div>
+                                    <h4 class="text-sm font-black text-premium-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                                        <i class="fa-solid fa-code-compare text-accent-amber"></i> Comparative Differential Matrix
+                                    </h4>
+                                </div>
+                                <!-- View Toggle Tabs -->
+                                <div class="inline-flex p-1 bg-premium-100 dark:bg-premium-700/60 rounded-xl text-xs font-bold">
+                                    <button type="button" id="diffTabAlignment" class="diff-tab-btn active px-3 py-1 rounded-lg bg-white dark:bg-premium-800 text-accent-indigo dark:text-blue-400 shadow-sm transition-all text-[11px] font-bold">
+                                        <i class="fa-solid fa-table-cells mr-1"></i> Alignment
+                                    </button>
+                                    <button type="button" id="diffTabFactors" class="diff-tab-btn px-3 py-1 rounded-lg text-premium-500 dark:text-premium-400 hover:text-premium-800 dark:hover:text-white transition-all text-[11px]">
+                                        <i class="fa-solid fa-scale-balanced mr-1"></i> Clinical Factors
+                                    </button>
+                                    <button type="button" id="diffTabTests" class="diff-tab-btn px-3 py-1 rounded-lg text-premium-500 dark:text-premium-400 hover:text-premium-800 dark:hover:text-white transition-all text-[11px]">
+                                        <i class="fa-solid fa-vial-virus mr-1"></i> Lab Roadmap
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Executive Differential Rationale Box -->
+                            <div id="diffExecutiveSummary" class="mb-4 p-3.5 rounded-xl bg-accent-indigo/5 dark:bg-blue-900/20 border border-accent-indigo/15 text-xs font-medium text-premium-700 dark:text-premium-300 leading-relaxed">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <!-- Candidate Comparison Header Pills -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4" id="diffCandidatePills">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <!-- VIEW 1: Side-by-Side Symptom Alignment Table -->
+                            <div id="diffViewAlignment" class="overflow-x-auto custom-scrollbar">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-premium-100/70 dark:bg-premium-700/40 text-premium-600 dark:text-premium-300 text-[10px] font-black uppercase tracking-wider">
+                                            <th class="p-2.5 rounded-l-lg">Reported Biomarker</th>
+                                            <th class="p-2.5 text-center" id="diffColHeader1">Candidate #1</th>
+                                            <th class="p-2.5 text-center" id="diffColHeader2">Candidate #2</th>
+                                            <th class="p-2.5 rounded-r-lg text-center" id="diffColHeader3">Candidate #3</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="diffAlignmentBody" class="divide-y divide-premium-100/60 dark:divide-premium-700/50">
+                                        <!-- Injected rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- VIEW 2: Clinical Differentiating Factors & Pertinent Negatives -->
+                            <div id="diffViewFactors" class="hidden space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="diffFactorsGrid">
+                                    <!-- Injected cards -->
+                                </div>
+                            </div>
+
+                            <!-- VIEW 3: Confirmatory Diagnostic Lab & Imaging Roadmap -->
+                            <div id="diffViewTests" class="hidden space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="diffTestsGrid">
+                                    <!-- Injected cards -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Differential Diagnosis Fallback -->
+                        <div id="secondaryPredictionsContainer" class="hidden mb-6">
                             <h4 class="text-xs font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                <i class="fa-solid fa-microscope text-accent-amber"></i> Differential Diagnosis
+                                <i class="fa-solid fa-microscope text-accent-amber"></i> Secondary Candidate Conditions
                             </h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="secondaryPredictionsList">
                                 <!-- Injected JS -->
@@ -355,6 +423,36 @@ document.addEventListener("DOMContentLoaded", function() {
     const resPlaceholder = document.getElementById('resultPlaceholder');
     const resLoading = document.getElementById('resultLoading');
     const resData = document.getElementById('resultData');
+
+    // Tab Switching for Comparative Differential Matrix
+    const diffTabAlignment = document.getElementById('diffTabAlignment');
+    const diffTabFactors = document.getElementById('diffTabFactors');
+    const diffTabTests = document.getElementById('diffTabTests');
+    const diffViewAlignment = document.getElementById('diffViewAlignment');
+    const diffViewFactors = document.getElementById('diffViewFactors');
+    const diffViewTests = document.getElementById('diffViewTests');
+
+    function switchDiffTab(activeBtn, activeView) {
+        [diffTabAlignment, diffTabFactors, diffTabTests].forEach(btn => {
+            if (btn) {
+                btn.className = 'diff-tab-btn px-3 py-1 rounded-lg text-premium-500 dark:text-premium-400 hover:text-premium-800 dark:hover:text-white transition-all text-[11px]';
+            }
+        });
+        [diffViewAlignment, diffViewFactors, diffViewTests].forEach(view => {
+            if (view) view.classList.add('hidden');
+        });
+
+        if (activeBtn) {
+            activeBtn.className = 'diff-tab-btn active px-3 py-1 rounded-lg bg-white dark:bg-premium-800 text-accent-indigo dark:text-blue-400 shadow-sm transition-all text-[11px] font-bold';
+        }
+        if (activeView) {
+            activeView.classList.remove('hidden');
+        }
+    }
+
+    if (diffTabAlignment) diffTabAlignment.addEventListener('click', () => switchDiffTab(diffTabAlignment, diffViewAlignment));
+    if (diffTabFactors) diffTabFactors.addEventListener('click', () => switchDiffTab(diffTabFactors, diffViewFactors));
+    if (diffTabTests) diffTabTests.addEventListener('click', () => switchDiffTab(diffTabTests, diffViewTests));
 
     let currentCategory = 'all';
     let currentSearch = '';
@@ -654,32 +752,141 @@ document.addEventListener("DOMContentLoaded", function() {
                     keyContainer.classList.add('hidden');
                 }
 
-                // Secondary Differential Predictions
-                const secContainer = document.getElementById('secondaryPredictionsContainer');
-                const secList = document.getElementById('secondaryPredictionsList');
-                if (data.top_3 && data.top_3.length > 1) {
-                    secList.innerHTML = '';
-                    let hasSecondary = false;
-                    for (let i = 1; i < data.top_3.length; i++) {
-                        const condition = data.top_3[i];
-                        if (condition.confidence > 2.0) {
-                            hasSecondary = true;
-                            secList.innerHTML += `
-                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 flex justify-between items-center">
-                                    <div>
-                                        <h5 class="font-bold text-slate-900 dark:text-white text-xs">${condition.name}</h5>
-                                        <span class="text-[10px] text-slate-500">${condition.specialist}</span>
+                // Comparative Differential Diagnostic Matrix Renderer
+                const diffContainer = document.getElementById('differentialMatrixContainer');
+                if (data.differential_matrix && data.differential_matrix.candidates && data.differential_matrix.candidates.length > 0) {
+                    const m = data.differential_matrix;
+                    const candidates = m.candidates;
+
+                    // Executive Summary
+                    const summaryEl = document.getElementById('diffExecutiveSummary');
+                    if (summaryEl) {
+                        const parsedSummary = (m.executive_summary || '')
+                            .replace(/\*\*(.*?)\*\*/g, '<b class="text-premium-900 dark:text-white">$1</b>')
+                            .replace(/\*(.*?)\*/g, '<i class="text-accent-indigo dark:text-blue-300">$1</i>');
+                        summaryEl.innerHTML = `<i class="fa-solid fa-stethoscope text-accent-indigo mr-1.5"></i> ${parsedSummary}`;
+                    }
+
+                    // Candidate Header Pills
+                    const pillsContainer = document.getElementById('diffCandidatePills');
+                    if (pillsContainer) {
+                        pillsContainer.innerHTML = '';
+                        candidates.forEach((c, idx) => {
+                            const isPrimary = idx === 0;
+                            const borderClass = isPrimary ? 'border-accent-indigo/60 dark:border-blue-500 bg-accent-indigo/5 dark:bg-blue-900/20' : 'border-premium-200/80 dark:border-premium-700/80 bg-white/70 dark:bg-premium-800/60';
+                            const badgeClass = isPrimary ? 'bg-accent-indigo text-white' : 'bg-premium-100 dark:bg-premium-700 text-premium-600 dark:text-premium-300';
+                            pillsContainer.innerHTML += `
+                                <div class="p-3 rounded-xl border ${borderClass} flex flex-col justify-between shadow-sm">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${badgeClass}">
+                                            ${isPrimary ? 'Primary Candidate' : `Differential #${idx + 1}`}
+                                        </span>
+                                        <span class="text-xs font-black text-accent-teal dark:text-emerald-400 font-mono">${c.confidence}%</span>
                                     </div>
-                                    <div class="px-2 py-0.5 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-lg border border-amber-200 dark:border-amber-500/20">
-                                        ${condition.confidence}%
+                                    <div class="font-bold text-premium-900 dark:text-white text-xs truncate" title="${c.name}">${c.name}</div>
+                                    <div class="text-[10px] text-premium-500 truncate mt-0.5">${c.specialist} • ${c.system}</div>
+                                    <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-premium-100 dark:border-premium-700/60 text-[10px] font-bold">
+                                        <span class="text-premium-400">Match Concordance:</span>
+                                        <span class="text-accent-indigo dark:text-blue-400 font-mono">${c.match_rate}%</span>
                                     </div>
                                 </div>
                             `;
+                        });
+                    }
+
+                    // Column Headers for Alignment Table
+                    for (let i = 0; i < 3; i++) {
+                        const colHeader = document.getElementById(`diffColHeader${i + 1}`);
+                        if (colHeader) {
+                            if (candidates[i]) {
+                                colHeader.textContent = `${candidates[i].name} (${candidates[i].confidence}%)`;
+                            } else {
+                                colHeader.textContent = '-';
+                            }
                         }
                     }
-                    if (hasSecondary && secContainer) secContainer.classList.remove('hidden');
-                    else if (secContainer) secContainer.classList.add('hidden');
-                } else if (secContainer) {
+
+                    // Alignment Table Rows
+                    const tbody = document.getElementById('diffAlignmentBody');
+                    if (tbody && m.symptom_alignment_rows) {
+                        tbody.innerHTML = '';
+                        m.symptom_alignment_rows.forEach(r => {
+                            let cellsHtml = `<td class="p-2.5 font-bold text-premium-800 dark:text-white flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-accent-indigo shrink-0"></span>${r.symptom}</td>`;
+                            r.evaluations.forEach(ev => {
+                                let badge = '';
+                                if (ev.status === 'primary') {
+                                    badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-circle-check text-[8px]"></i> Core Hallmark</span>`;
+                                } else if (ev.status === 'secondary') {
+                                    badge = `<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold text-[10px] inline-flex items-center gap-1"><i class="fa-solid fa-circle-dot text-[8px]"></i> Overlap</span>`;
+                                } else {
+                                    badge = `<span class="px-2 py-0.5 rounded-md bg-premium-100 dark:bg-premium-800 text-premium-400 text-[10px] inline-flex items-center gap-1"><i class="fa-solid fa-minus text-[8px]"></i> Non-Typical</span>`;
+                                }
+                                cellsHtml += `<td class="p-2.5 text-center">${badge}</td>`;
+                            });
+                            tbody.innerHTML += `<tr>${cellsHtml}</tr>`;
+                        });
+                    }
+
+                    // View 2: Factors Grid
+                    const factorsGrid = document.getElementById('diffFactorsGrid');
+                    if (factorsGrid) {
+                        factorsGrid.innerHTML = '';
+                        candidates.forEach(c => {
+                            const negPills = c.pertinent_negatives && c.pertinent_negatives.length > 0
+                                ? c.pertinent_negatives.map(n => `<span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[9px] font-bold border border-rose-200 dark:border-rose-900/50"><i class="fa-solid fa-xmark text-[8px] mr-0.5"></i> Absent: ${n}</span>`).join(' ')
+                                : '<span class="text-[10px] text-premium-400 italic">No pertinent hallmark absent</span>';
+
+                            factorsGrid.innerHTML += `
+                                <div class="p-3.5 rounded-xl bg-white/70 dark:bg-premium-800/80 border border-premium-200/70 dark:border-premium-700/60 shadow-sm flex flex-col justify-between space-y-2.5">
+                                    <div>
+                                        <div class="font-black text-xs text-premium-900 dark:text-white mb-1">${c.name}</div>
+                                        <div class="text-[10px] text-premium-500 font-bold uppercase tracking-wider mb-1.5">Key Differentiating Factor:</div>
+                                        <p class="text-xs text-premium-700 dark:text-premium-300 leading-relaxed font-medium bg-premium-50 dark:bg-premium-900/50 p-2 rounded-lg border border-premium-100 dark:border-premium-800">
+                                            ${c.distinguishing_factor}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-premium-500 font-bold uppercase tracking-wider mb-1.5">Pertinent Negatives (Ruling Out):</div>
+                                        <div class="flex flex-wrap gap-1">${negPills}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    // View 3: Tests Grid
+                    const testsGrid = document.getElementById('diffTestsGrid');
+                    if (testsGrid) {
+                        testsGrid.innerHTML = '';
+                        candidates.forEach(c => {
+                            const testItems = (c.tests || []).map(t => `
+                                <li class="text-xs text-premium-700 dark:text-premium-300 flex items-start gap-1.5">
+                                    <i class="fa-solid fa-flask-vial text-accent-indigo text-[10px] mt-1 shrink-0"></i>
+                                    <span>${t}</span>
+                                </li>
+                            `).join('');
+
+                            testsGrid.innerHTML += `
+                                <div class="p-3.5 rounded-xl bg-white/70 dark:bg-premium-800/80 border border-premium-200/70 dark:border-premium-700/60 shadow-sm space-y-2">
+                                    <div class="flex items-center justify-between pb-1.5 border-b border-premium-100 dark:border-premium-700/60">
+                                        <span class="font-black text-xs text-premium-900 dark:text-white">${c.name}</span>
+                                        <span class="text-[9px] font-black text-accent-indigo dark:text-blue-400 uppercase tracking-wider px-2 py-0.5 rounded bg-accent-indigo/10">${c.specialist}</span>
+                                    </div>
+                                    <div class="text-[10px] text-premium-500 font-bold uppercase tracking-wider">Confirmatory Diagnostic Roadmap:</div>
+                                    <ul class="space-y-1.5">${testItems}</ul>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    diffContainer.classList.remove('hidden');
+                } else if (diffContainer) {
+                    diffContainer.classList.add('hidden');
+                }
+
+                // Secondary Differential Predictions (Fallback)
+                const secContainer = document.getElementById('secondaryPredictionsContainer');
+                if (secContainer) {
                     secContainer.classList.add('hidden');
                 }
 
