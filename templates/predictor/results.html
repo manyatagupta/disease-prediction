@@ -146,8 +146,156 @@
                     </div>
                 </div>
                 
-                {% if top_3|length > 1 %}
-                <!-- Secondary Predictions -->
+                {% if differential_matrix and differential_matrix.candidates %}
+                <!-- Comparative Differential Diagnostic Matrix -->
+                <div class="mt-8 p-8 rounded-[2rem] bg-white/70 dark:bg-premium-800/60 border border-premium-200/50 dark:border-premium-700/50 shadow-sm backdrop-blur-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-premium-200/50 dark:border-premium-700/50">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-3 py-1 rounded-full bg-accent-amber/10 text-accent-amber dark:text-amber-400 text-xs font-black uppercase tracking-wider border border-accent-amber/20">
+                                    <i class="fa-solid fa-code-compare mr-1"></i> Differential Analysis
+                                </span>
+                                <span class="text-xs font-bold text-premium-500">Multi-Condition Diagnostic Evaluation</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-premium-900 dark:text-white tracking-tight">Comparative Differential Diagnostic Matrix</h3>
+                        </div>
+                    </div>
+
+                    <!-- Executive Summary -->
+                    <div class="mb-6 p-4 rounded-2xl bg-accent-indigo/5 dark:bg-blue-900/20 border border-accent-indigo/20 text-sm font-medium text-premium-800 dark:text-premium-200 leading-relaxed flex items-start gap-3">
+                        <i class="fa-solid fa-stethoscope text-accent-indigo text-lg mt-0.5 shrink-0"></i>
+                        <div>{{ differential_matrix.executive_summary }}</div>
+                    </div>
+
+                    <!-- Candidate Profiles Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        {% for cand in differential_matrix.candidates %}
+                        <div class="p-5 rounded-2xl border {% if cand.is_primary %}border-accent-indigo/50 bg-accent-indigo/5 dark:bg-blue-900/20 shadow-glow{% else %}border-premium-200/80 dark:border-premium-700/80 bg-white/60 dark:bg-premium-800/60{% endif %} flex flex-col justify-between shadow-sm">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {% if cand.is_primary %}bg-accent-indigo text-white{% else %}bg-premium-100 dark:bg-premium-700 text-premium-600 dark:text-premium-300{% endif %}">
+                                        {% if cand.is_primary %}Primary Candidate{% else %}Differential #{{ forloop.counter }}{% endif %}
+                                    </span>
+                                    <span class="text-sm font-black text-accent-teal dark:text-emerald-400 font-mono">{{ cand.confidence }}%</span>
+                                </div>
+                                <h4 class="text-base font-black text-premium-900 dark:text-white mb-1">{{ cand.name }}</h4>
+                                <div class="text-xs text-premium-500 font-medium mb-3">{{ cand.specialist }} • {{ cand.system }}</div>
+                            </div>
+                            <div class="pt-3 border-t border-premium-100 dark:border-premium-700/60 flex items-center justify-between text-xs font-bold">
+                                <span class="text-premium-400">Symptom Concordance:</span>
+                                <span class="text-accent-indigo dark:text-blue-400 font-mono text-sm">{{ cand.match_rate }}%</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Side-by-Side Symptom Alignment Matrix Table -->
+                    <div class="mb-6 overflow-hidden rounded-2xl border border-premium-200/60 dark:border-premium-700/60 shadow-sm">
+                        <div class="p-4 bg-premium-100/70 dark:bg-premium-700/40 border-b border-premium-200/60 dark:border-premium-700/60 flex items-center justify-between">
+                            <h5 class="text-xs font-black uppercase tracking-wider text-premium-700 dark:text-premium-300 flex items-center gap-2">
+                                <i class="fa-solid fa-table-cells text-accent-indigo"></i> Side-by-Side Symptom Alignment Matrix
+                            </h5>
+                            <span class="text-[11px] font-medium text-premium-500">Concordance Across Candidates</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-premium-50/50 dark:bg-premium-800/40 text-premium-500 dark:text-premium-400 text-[10px] font-black uppercase tracking-wider border-b border-premium-200/50 dark:border-premium-700/50">
+                                        <th class="p-3.5">Reported Biomarker</th>
+                                        {% for cand in differential_matrix.candidates %}
+                                        <th class="p-3.5 text-center">{{ cand.name }} ({{ cand.confidence }}%)</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-premium-100/60 dark:divide-premium-700/50 bg-white/40 dark:bg-premium-800/20">
+                                    {% for row in differential_matrix.symptom_alignment_rows %}
+                                    <tr class="hover:bg-white/60 dark:hover:bg-premium-700/30 transition-colors">
+                                        <td class="p-3.5 font-bold text-premium-900 dark:text-white flex items-center gap-2">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-accent-indigo"></span>
+                                            {{ row.symptom }}
+                                        </td>
+                                        {% for ev in row.evaluations %}
+                                        <td class="p-3.5 text-center">
+                                            {% if ev.status == 'primary' %}
+                                            <span class="px-2.5 py-1 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] inline-flex items-center gap-1 shadow-sm">
+                                                <i class="fa-solid fa-circle-check text-[8px]"></i> Core Hallmark
+                                            </span>
+                                            {% elif ev.status == 'secondary' %}
+                                            <span class="px-2.5 py-1 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold text-[10px] inline-flex items-center gap-1">
+                                                <i class="fa-solid fa-circle-dot text-[8px]"></i> Overlap
+                                            </span>
+                                            {% else %}
+                                            <span class="px-2.5 py-1 rounded-md bg-premium-100 dark:bg-premium-800 text-premium-400 text-[10px] inline-flex items-center gap-1">
+                                                <i class="fa-solid fa-minus text-[8px]"></i> Non-Typical
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Differentiating Factors & Diagnostic Testing Roadmap -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Differentiating Factors & Pertinent Negatives -->
+                        <div class="p-6 rounded-2xl bg-white/50 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm space-y-4">
+                            <h5 class="text-xs font-black uppercase tracking-wider text-premium-700 dark:text-premium-300 flex items-center gap-2">
+                                <i class="fa-solid fa-scale-balanced text-accent-purple"></i> Clinical Differentiating Factors
+                            </h5>
+                            <div class="space-y-3">
+                                {% for cand in differential_matrix.candidates %}
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-premium-800/80 border border-premium-200/60 dark:border-premium-700/60">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-bold text-xs text-premium-900 dark:text-white">{{ cand.name }}</span>
+                                        <span class="text-[9px] font-mono text-premium-400">Match: {{ cand.match_rate }}%</span>
+                                    </div>
+                                    <p class="text-xs text-premium-600 dark:text-premium-300 leading-relaxed mb-2">{{ cand.distinguishing_factor }}</p>
+                                    <div class="flex flex-wrap gap-1.5 items-center">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-premium-400">Pertinent Negatives:</span>
+                                        {% for neg in cand.pertinent_negatives %}
+                                        <span class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-[9px] font-bold border border-rose-200/70 dark:border-rose-900/40">
+                                            Absent: {{ neg }}
+                                        </span>
+                                        {% empty %}
+                                        <span class="text-[10px] text-premium-400 italic">None</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Confirmatory Diagnostic Roadmap -->
+                        <div class="p-6 rounded-2xl bg-white/50 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm space-y-4">
+                            <h5 class="text-xs font-black uppercase tracking-wider text-premium-700 dark:text-premium-300 flex items-center gap-2">
+                                <i class="fa-solid fa-flask-vial text-accent-teal"></i> Confirmatory Diagnostic Roadmap
+                            </h5>
+                            <div class="space-y-3">
+                                {% for cand in differential_matrix.candidates %}
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-premium-800/80 border border-premium-200/60 dark:border-premium-700/60">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-bold text-xs text-premium-900 dark:text-white">{{ cand.name }}</span>
+                                        <span class="px-2 py-0.5 rounded bg-accent-teal/10 text-accent-teal dark:text-emerald-400 text-[10px] font-black uppercase">{{ cand.specialist }}</span>
+                                    </div>
+                                    <ul class="space-y-1">
+                                        {% for test in cand.tests %}
+                                        <li class="text-xs text-premium-600 dark:text-premium-300 flex items-start gap-1.5">
+                                            <i class="fa-solid fa-check text-accent-teal text-[10px] mt-1 shrink-0"></i>
+                                            <span>{{ test }}</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% elif top_3|length > 1 %}
+                <!-- Secondary Predictions Fallback -->
                 <div class="mt-8">
                     <h4 class="text-sm font-black text-premium-500 dark:text-premium-400 uppercase tracking-widest mb-4 flex items-center gap-3">
                         <i class="fa-solid fa-microscope text-accent-amber"></i> Differential Diagnosis
