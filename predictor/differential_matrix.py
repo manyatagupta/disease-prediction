@@ -109,3 +109,139 @@ def infer_clinical_domain(disease_name):
     }
 
 
+def compute_symptom_match_status(user_symptom, domain_hallmarks, disease_name):
+    """
+    Evaluates whether an individual user symptom represents a core/primary hallmark,
+    secondary overlap, or atypical finding for a candidate disease.
+    """
+    user_s_lower = user_symptom.lower().strip()
+    disease_lower = disease_name.lower().strip()
+
+    # Direct match in hallmark symptoms
+    for h in domain_hallmarks:
+        h_lower = h.lower()
+        if user_s_lower in h_lower or h_lower in user_s_lower:
+            return 'primary', 'Core Hallmark'
+
+    # Partial / keyword association with disease name
+    tokens = [t for t in user_s_lower.split() if len(t) > 3]
+    if any(t in disease_lower for t in tokens):
+        return 'primary', 'Direct Diagnostic'
+
+    # Secondary overlap
+    secondary_broad_markers = ['fatigue', 'headache', 'malaise', 'nausea', 'weakness', 'fever', 'dizziness', 'chills']
+    if any(m in user_s_lower for m in secondary_broad_markers):
+        return 'secondary', 'Constitutional Overlap'
+
+    return 'non_typical', 'Non-Typical / Incidental'
+
+
+def build_differential_matrix(selected_symptoms, top_candidates, all_symptoms=None):
+    """
+    Constructs the comparative differential diagnostic matrix:
+    - Side-by-side symptom coverage
+    - Hallmark symptom fingerprints
+    - Pertinent negative indicators (ruling out/in)
+    - Distinguishing clinical factors
+    - Diagnostic laboratory & imaging roadmap
+    """
+    if not top_candidates:
+        return None
+
+    # Limit to top 3 differential candidates for clear clinical comparison
+    candidates = top_candidates[:3]
+    primary_candidate = candidates[0]
+    primary_name = str(primary_candidate.get('name', 'Primary Condition'))
+
+    candidate_profiles = []
+    for c in candidates:
+        c_name = str(c.get('name', 'Condition'))
+        domain_id, domain_data = infer_clinical_domain(c_name)
+        
+        # Calculate symptom alignment metrics
+        matching_symptoms = []
+        hallmark_hits = 0
+        
+        for sym in selected_symptoms:
+            status, label = compute_symptom_match_status(sym, domain_data['hallmarks'], c_name)
+            if status in ['primary', 'secondary']:
+                matching_symptoms.append(str(sym))
+            if status == 'primary':
+                hallmark_hits += 1
+
+        match_count = int(len(matching_symptoms))
+        total_selected = max(1, len(selected_symptoms))
+        match_rate = float(round((match_count / total_selected) * 100, 1))
+
+        # Identify pertinent negatives: hallmark symptoms of this disease that the patient does NOT report
+        user_syms_lower = [str(s).lower() for s in selected_symptoms]
+        pertinent_negatives = []
+        for h in domain_data['hallmarks']:
+            h_lower = h.lower()
+            if not any(h_lower in u or u in h_lower for u in user_syms_lower):
+                pertinent_negatives.append(str(h).title())
+
+        candidate_profiles.append({
+            'name': c_name,
+            'confidence': float(c.get('confidence', 0.0)),
+            'severity': str(c.get('severity', 'Moderate')),
+            'specialist': str(c.get('specialist') or domain_data['specialist']),
+            'system': str(domain_data['system']),
+            'distinguishing_factor': str(domain_data['distinguishing_factor']),
+            'tests': [str(t) for t in domain_data['tests']],
+            'match_rate': match_rate,
+            'match_count': match_count,
+            'matching_symptoms': matching_symptoms,
+            'hallmark_hits': int(hallmark_hits),
+            'pertinent_negatives': pertinent_negatives[:3],  # Top 3 pertinent negatives
+            'is_primary': bool(c_name == primary_name)
+        })
+
+    # Build Side-by-Side Symptom Alignment Matrix Table
+    # Rows: User's reported symptoms
+    # Columns: Candidate 1, Candidate 2, Candidate 3
+    symptom_alignment_rows = []
+    for sym in selected_symptoms:
+        candidate_evaluations = []
+        for prof in candidate_profiles:
+            domain_id, domain_data = infer_clinical_domain(prof['name'])
+            status, label = compute_symptom_match_status(sym, domain_data['hallmarks'], prof['name'])
+            candidate_evaluations.append({
+                'candidate_name': str(prof['name']),
+                'status': str(status),  # 'primary', 'secondary', 'non_typical'
+                'label': str(label)
+            })
+        
+        symptom_alignment_rows.append({
+            'symptom': str(sym),
+            'evaluations': candidate_evaluations
+        })
+
+    # Build Executive Comparative Clinical Summary
+    # Explaining why candidate 1 was ranked above candidate 2 & 3
+    if len(candidate_profiles) > 1:
+        c1 = candidate_profiles[0]
+        c2 = candidate_profiles[1]
+        c3 = candidate_profiles[2] if len(candidate_profiles) > 2 else None
+
+        reasoning = (
+            f"The primary diagnosis of **{c1['name']}** is supported by a {c1['match_rate']}% symptom concordance "
+            f"and strong alignment with {c1['system']} hallmarks ({', '.join(c1['matching_symptoms'][:3]) or 'observed biomarkers'}). "
+            f"In contrast, **{c2['name']}** ({c2['confidence']}%) represents a critical differential; however, "
+            f"the absence of key hallmark presentations such as *{', '.join(c2['pertinent_negatives'][:2]) or 'typical acute signs'}* "
+            f"reduces its relative clinical likelihood."
+        )
+        if c3:
+            reasoning += (
+                f" Furthermore, **{c3['name']}** ({c3['confidence']}%) ranks as a tertiary differential "
+                f"accounting for fewer focal features."
+            )
+    else:
+        reasoning = f"Clinical profile aligns with **{primary_name}** as the primary diagnostic focus."
+
+    return {
+        'candidates': candidate_profiles,
+        'symptom_alignment_rows': symptom_alignment_rows,
+        'executive_summary': reasoning,
+        'candidate_count': len(candidate_profiles)
+    }
