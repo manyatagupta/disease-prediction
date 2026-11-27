@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+
+{% block title %}Medication Safety & Contraindication Advisory - MediPredict AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-7xl mx-auto space-y-8 animate-fade-in-down" data-aos="fade-up">
+
+    <!-- Header / Hero Section -->
+    <div class="mb-4 text-center md:text-left">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-pink/10 text-accent-pink dark:text-pink-400 text-xs font-black uppercase tracking-widest border border-accent-pink/20 mb-4 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-accent-pink animate-ping"></span>
+            Pharmacological Safety Engine v2.4
+        </div>
+        <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-premium-900 via-accent-pink to-accent-indigo dark:from-white dark:via-pink-200 dark:to-white mb-3 tracking-tighter drop-shadow-sm">
+            Medication Safety & Contraindication Advisor
+        </h1>
+        <p class="text-premium-600 dark:text-premium-400 max-w-3xl text-base md:text-lg font-medium leading-relaxed">
+            Audit your active prescriptions, OTC drugs, and supplements against your diagnosed or suspected medical condition. Detect hazardous contraindications, organ toxicity risks, and food interactions before taking medication.
+        </p>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <!-- Input & Medication Selection Form Section -->
+        <div class="w-full lg:w-1/2 flex flex-col gap-6 relative z-10" data-aos="fade-right">
+            <div class="glass-panel border border-white/50 dark:border-white/10 rounded-[2.5rem] p-7 md:p-8 shadow-premium relative">
+                
+                <form id="medSafetyForm">
+                    {% csrf_token %}
+
+                    <!-- Step 1: Medical Condition Target -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2">
+                            <span><i class="fa-solid fa-virus-covid text-accent-pink mr-1.5"></i> 1. Clinical Condition</span>
+                            <span class="text-[10px] font-bold text-premium-400">Target diagnosis</span>
+                        </div>
+                        
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-premium-400 dark:text-premium-500 z-10">
+                                <i class="fa-solid fa-heart-pulse text-accent-pink/70 group-focus-within:text-accent-pink transition-colors"></i>
+                            </div>
+                            <input type="text" id="diseaseInput" list="diseaseDataList" placeholder="Enter condition (e.g., GERD, Asthma, Hypertension)..."
+                                   value="{{ initial_disease }}"
+                                   class="glass-input w-full pl-11 pr-4 py-3.5 rounded-2xl text-premium-900 dark:text-white placeholder-premium-400 dark:placeholder-premium-500 relative z-0 font-medium text-sm focus:ring-2 focus:ring-accent-pink">
+                            <datalist id="diseaseDataList">
+                                {% for d in available_diseases %}
+                                <option value="{{ d }}"></option>
+                                {% endfor %}
+                            </datalist>
+                        </div>
+
+                        <!-- Quick Condition Chips -->
+                        <div class="flex flex-wrap gap-1.5 mt-2.5">
+                            <span class="text-[10px] font-bold text-premium-400 mr-1 flex items-center">Presets:</span>
+                            <button type="button" class="quick-disease-btn px-2.5 py-1 rounded-lg bg-premium-100 dark:bg-premium-800 text-premium-600 dark:text-premium-300 hover:text-accent-pink text-[11px] font-semibold border border-premium-200 dark:border-premium-700/80 transition-colors" data-disease="GERD (Acid Reflux)">
+                                GERD
+                            </button>
+                            <button type="button" class="quick-disease-btn px-2.5 py-1 rounded-lg bg-premium-100 dark:bg-premium-800 text-premium-600 dark:text-premium-300 hover:text-accent-pink text-[11px] font-semibold border border-premium-200 dark:border-premium-700/80 transition-colors" data-disease="Asthma">
+                                Asthma
+                            </button>
+                            <button type="button" class="quick-disease-btn px-2.5 py-1 rounded-lg bg-premium-100 dark:bg-premium-800 text-premium-600 dark:text-premium-300 hover:text-accent-pink text-[11px] font-semibold border border-premium-200 dark:border-premium-700/80 transition-colors" data-disease="Hypertension">
+                                Hypertension
+                            </button>
+                            <button type="button" class="quick-disease-btn px-2.5 py-1 rounded-lg bg-premium-100 dark:bg-premium-800 text-premium-600 dark:text-premium-300 hover:text-accent-pink text-[11px] font-semibold border border-premium-200 dark:border-premium-700/80 transition-colors" data-disease="Migraine">
+                                Migraine
+                            </button>
+                            <button type="button" class="quick-disease-btn px-2.5 py-1 rounded-lg bg-premium-100 dark:bg-premium-800 text-premium-600 dark:text-premium-300 hover:text-accent-pink text-[11px] font-semibold border border-premium-200 dark:border-premium-700/80 transition-colors" data-disease="Type 2 Diabetes">
+                                Diabetes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Medication Search & Selected Tray -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-premium-500 dark:text-premium-400 mb-2">
+                            <span><i class="fa-solid fa-capsules text-accent-indigo mr-1.5"></i> 2. Current Medications & Supplements</span>
+                            <span id="selectedMedsCountBadge" class="text-[10px] font-bold text-premium-400">0 selected</span>
+                        </div>
+
+                        <!-- Search input for drugs -->
+                        <div class="relative group mb-3">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-premium-400 z-10">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </div>
+                            <input type="text" id="medSearchInput" placeholder="Search medication by generic or brand name (e.g. Advil, Sudafed)..."
+                                   class="glass-input w-full pl-9 pr-3 py-2.5 rounded-xl text-premium-900 dark:text-white placeholder-premium-400 text-xs font-medium">
+                        </div>
+
+                        <!-- Selected Medications Tag Tray -->
+                        <div id="selectedMedsTray" class="hidden mb-4 p-3.5 rounded-2xl bg-accent-pink/5 dark:bg-pink-950/20 border border-accent-pink/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-black uppercase tracking-wider text-accent-pink dark:text-pink-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-check"></i> Selected Regimen
+                                </span>
+                                <button type="button" id="clearSelectedMedsBtn" class="text-[10px] font-bold text-premium-400 hover:text-accent-rose transition-colors uppercase">
+                                    Clear All
+                                </button>
+                            </div>
+                            <div id="selectedMedsContainer" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scrollbar">
+                                <!-- Injected badges -->
+                            </div>
+                        </div>
+
+                        <!-- Medication Catalog Grid -->
+                        <div class="bg-white/40 dark:bg-premium-800/20 border border-premium-200/50 dark:border-premium-700/30 rounded-2xl p-3.5 h-[340px] overflow-y-auto custom-scrollbar shadow-inner relative">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="medCatalogGrid">
+                                {% for med in medication_catalog %}
+                                <label class="med-item group flex items-start gap-2.5 p-3 rounded-xl border border-premium-200/70 dark:border-premium-700/50 bg-white/70 dark:bg-premium-800/40 hover:bg-white dark:hover:bg-premium-800 hover:border-accent-pink/50 cursor-pointer transition-all duration-200 relative has-[:checked]:bg-accent-pink/5 dark:has-[:checked]:bg-pink-900/20 has-[:checked]:border-accent-pink shadow-sm"
+                                       data-name="{{ med.name|lower }}"
+                                       data-brand="{{ med.brand|lower }}"
+                                       data-class="{{ med.class|lower }}">
+                                    <input type="checkbox" name="medications" value="{{ med.id }}" class="med-checkbox peer mt-0.5 w-4 h-4 rounded border-premium-300 dark:border-premium-600 text-accent-pink focus:ring-accent-pink cursor-pointer shrink-0">
+                                    <div class="flex flex-col min-w-0">
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-xs font-bold text-premium-800 dark:text-white truncate peer-checked:text-accent-pink dark:peer-checked:text-pink-300">{{ med.name }}</span>
+                                        </div>
+                                        <span class="text-[10px] text-premium-400 truncate">{{ med.brand }}</span>
+                                        <span class="text-[9px] font-mono text-accent-indigo dark:text-blue-400 truncate mt-0.5">{{ med.class }}</span>
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit & Reset Bar -->
+                    <div class="flex items-center justify-between pt-4 border-t border-premium-200/50 dark:border-premium-800/50">
+                        <button type="button" id="resetSafetyBtn" class="text-premium-500 dark:text-premium-400 hover:text-accent-rose text-xs font-bold px-3 py-2 uppercase tracking-wider">
+                            Reset Form
+                        </button>
+                        <button type="submit" id="auditSubmitBtn" class="px-7 py-3.5 bg-gradient-to-r from-accent-pink to-accent-indigo hover:from-pink-600 hover:to-indigo-600 text-white rounded-xl font-bold transition-all shadow-premium-hover transform hover:-translate-y-0.5 flex items-center gap-2 text-sm group">
+                            <span>Audit Medication Safety</span>
+                            <i class="fa-solid fa-shield-virus group-hover:scale-110 transition-transform"></i>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Audit Results Section -->
+        <div class="w-full lg:w-1/2 flex flex-col" data-aos="fade-left">
+            
+            <!-- Initial Ready State -->
+            <div id="safetyPlaceholder" class="flex-1 glass-panel border-dashed rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[520px] transition-all relative overflow-hidden group">
+                <div class="relative w-28 h-28 mb-6 group-hover:-translate-y-2 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-accent-pink/20 rounded-full animate-ping opacity-75 blur-xl"></div>
+                    <div class="relative w-28 h-28 rounded-full bg-gradient-to-tr from-accent-pink/20 to-white dark:from-premium-800 dark:to-premium-700 flex items-center justify-center text-accent-pink dark:text-pink-400 text-5xl shadow-xl border border-white/80 dark:border-premium-600">
+                        <i class="fa-solid fa-pills"></i>
+                    </div>
+                </div>
+                <h3 class="text-3xl font-black text-premium-900 dark:text-white mb-3 tracking-tight">Medication Audit Ready</h3>
+                <p class="text-premium-500 dark:text-premium-400 max-w-sm text-base font-medium">
+                    Specify your condition on the left and select your current prescriptions or OTC medications to initiate pharmacological safety cross-referencing.
+                </p>
+            </div>
+
+            <!-- Loading State Animation -->
+            <div id="safetyLoading" class="hidden flex-1 glass-panel border-accent-pink/50 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center min-h-[520px] shadow-glow transition-all">
+                <div class="relative w-28 h-28 mb-8">
+                    <div class="absolute inset-[-10px] bg-accent-pink/20 rounded-full blur-2xl animate-pulse"></div>
+                    <div class="absolute inset-0 border-[6px] border-premium-200/50 dark:border-premium-700/50 rounded-full"></div>
+                    <div class="absolute inset-0 border-[6px] border-accent-pink rounded-full border-t-transparent animate-[spin_1s_linear_infinite]"></div>
+                    <div class="absolute inset-0 flex items-center justify-center text-accent-pink dark:text-pink-400 text-3xl">
+                        <i class="fa-solid fa-shield-halved animate-pulse"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-black text-premium-900 dark:text-white mb-2">Analyzing Pharmacological Interactions...</h3>
+                <p class="text-xs font-bold text-accent-pink uppercase tracking-widest animate-pulse">Cross-referencing contraindication database</p>
+            </div>
+
+            <!-- Audit Results Display -->
+            <div id="safetyResultsData" class="hidden flex-1 glass-panel rounded-[2.5rem] p-7 lg:p-8 shadow-premium space-y-6">
+                
+                <!-- Status Banner -->
+                <div id="safetyStatusBanner" class="p-5 rounded-2xl border-2 flex items-start gap-4 shadow-sm transition-all">
+                    <div id="safetyStatusIcon" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-md">
+                        <!-- Injected icon -->
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="safetyStatusBadge" class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider"></span>
+                            <span id="safetyTargetCondition" class="text-xs font-bold text-premium-600 dark:text-premium-300"></span>
+                        </div>
+                        <h4 id="safetyStatusTitle" class="text-lg font-black text-premium-900 dark:text-white tracking-tight mb-1"></h4>
+                        <p id="safetyStatusSummary" class="text-xs text-premium-600 dark:text-premium-300 leading-relaxed font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Flagged Contraindications List -->
+                <div id="flaggedContraindicationsContainer" class="hidden space-y-3">
+                    <h4 class="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Flagged Drug-Condition Contraindications
+                    </h4>
+                    <div id="flaggedContraindicationsList" class="space-y-3">
+                        <!-- Injected cards -->
+                    </div>
+                </div>
+
+                <!-- Dietary & Lifestyle Warnings -->
+                <div id="dietaryWarningsContainer" class="hidden space-y-3">
+                    <h4 class="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-utensils"></i> Food & Beverage Interactions
+                    </h4>
+                    <div id="dietaryWarningsList" class="space-y-2.5">
+                        <!-- Injected cards -->
+                    </div>
+                </div>
+
+                <!-- Safe / Compatible Medications -->
+                <div id="safeMedicationsContainer" class="space-y-2.5 pt-2 border-t border-premium-100 dark:border-premium-700/60">
+                    <h4 class="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i> Compatible Medications (No Severe Contraindications)
+                    </h4>
+                    <div id="safeMedicationsList" class="flex flex-wrap gap-1.5">
+                        <!-- Injected pills -->
+                    </div>
+                </div>
+
+                <!-- Next Steps Actions -->
+                <div class="pt-4 border-t border-premium-100 dark:border-premium-700/60 flex flex-col sm:flex-row gap-3">
+                    <button type="button" onclick="window.openAIChat('I have questions regarding medication contraindications for my condition. Can you explain safer alternatives?');" class="flex-1 py-3 px-4 rounded-xl bg-accent-indigo text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm hover:scale-[1.02] transition-transform">
+                        <i class="fa-solid fa-robot"></i> Consult AI Pharmacist
+                    </button>
+                    <a href="{% url 'predictor:checker' %}" class="flex-1 py-3 px-4 rounded-xl bg-white dark:bg-premium-800 text-premium-800 dark:text-white border border-premium-200 dark:border-premium-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-premium-50 transition-colors">
+                        <i class="fa-solid fa-stethoscope text-accent-teal"></i> Check New Symptoms
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock dashboard_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const diseaseInput = document.getElementById('diseaseInput');
+    const medCheckboxes = document.querySelectorAll('.med-checkbox');
+    const medItems = document.querySelectorAll('.med-item');
+    const medSearchInput = document.getElementById('medSearchInput');
+    const selectedMedsTray = document.getElementById('selectedMedsTray');
+    const selectedMedsContainer = document.getElementById('selectedMedsContainer');
+    const selectedMedsCountBadge = document.getElementById('selectedMedsCountBadge');
+    const clearSelectedMedsBtn = document.getElementById('clearSelectedMedsBtn');
+    const resetSafetyBtn = document.getElementById('resetSafetyBtn');
+    const form = document.getElementById('medSafetyForm');
+    const quickDiseaseBtns = document.querySelectorAll('.quick-disease-btn');
+
+    const placeholder = document.getElementById('safetyPlaceholder');
+    const loading = document.getElementById('safetyLoading');
+    const resultsData = document.getElementById('safetyResultsData');
+
+    // Quick Disease Preset Buttons
+    quickDiseaseBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            diseaseInput.value = this.getAttribute('data-disease');
+        });
+    });
+
+    // Drug Search Filter
+    if (medSearchInput) {
+        medSearchInput.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            medItems.forEach(item => {
+                const name = item.getAttribute('data-name') || '';
+                const brand = item.getAttribute('data-brand') || '';
+                const medClass = item.getAttribute('data-class') || '';
+
+                if (!query || name.includes(query) || brand.includes(query) || medClass.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Update Selected Meds Badges
+    function updateSelectedMeds() {
+        selectedMedsContainer.innerHTML = '';
+        let count = 0;
+
+        medCheckboxes.forEach(cb => {
+            if (cb.checked) {
+                count++;
+                const parent = cb.closest('.med-item');
+                const medName = parent.querySelector('.text-xs').textContent;
+
+                const badge = document.createElement('div');
+                badge.className = 'px-2.5 py-1 bg-white dark:bg-premium-800 text-premium-900 dark:text-white rounded-lg text-xs font-bold flex items-center gap-1.5 border border-premium-200 dark:border-premium-700 shadow-sm animate-fade-in-up';
+                badge.innerHTML = `
+                    <span class="w-1.5 h-1.5 rounded-full bg-accent-pink"></span>
+                    <span class="truncate max-w-[140px]">${medName}</span>
+                    <button type="button" class="text-premium-400 hover:text-accent-rose ml-1 remove-med-badge" data-id="${cb.value}">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                    </button>
+                `;
+                selectedMedsContainer.appendChild(badge);
+            }
+        });
+
+        if (selectedMedsCountBadge) selectedMedsCountBadge.textContent = `${count} selected`;
+
+        if (selectedMedsTray) {
+            if (count > 0) selectedMedsTray.classList.remove('hidden');
+            else selectedMedsTray.classList.add('hidden');
+        }
+
+        // Attach remove badge listeners
+        document.querySelectorAll('.remove-med-badge').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const medId = this.getAttribute('data-id');
+                const targetCb = document.querySelector(`.med-checkbox[value="${medId}"]`);
+                if (targetCb) {
+                    targetCb.checked = false;
+                    updateSelectedMeds();
+                }
+            });
+        });
+    }
+
+    medCheckboxes.forEach(cb => {
+        cb.addEventListener('change', updateSelectedMeds);
+    });
+
+    if (clearSelectedMedsBtn) {
+        clearSelectedMedsBtn.addEventListener('click', () => {
+            medCheckboxes.forEach(cb => cb.checked = false);
+            updateSelectedMeds();
+        });
+    }
+
+    if (resetSafetyBtn) {
+        resetSafetyBtn.addEventListener('click', () => {
+            diseaseInput.value = '';
+            medCheckboxes.forEach(cb => cb.checked = false);
+            updateSelectedMeds();
+            placeholder.classList.remove('hidden');
+            loading.classList.add('hidden');
+            resultsData.classList.add('hidden');
+        });
+    }
+
+    // Submit Safety Audit Form
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const disease = diseaseInput.value.trim();
+        const selectedMeds = Array.from(document.querySelectorAll('.med-checkbox:checked')).map(cb => cb.value);
+
+        if (!disease) {
+            alert("Please enter a medical condition.");
+            diseaseInput.focus();
+            return;
+        }
+
+        if (selectedMeds.length === 0) {
+            alert("Please select at least one medication to audit.");
+            return;
+        }
+
+        placeholder.classList.add('hidden');
+        resultsData.classList.add('hidden');
+        loading.classList.remove('hidden');
+
+        try {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const response = await fetch("{% url 'predictor:medication_safety' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    disease_name: disease,
+                    medications: selectedMeds
+                })
+            });
+
+            const data = await response.json();
+            loading.classList.add('hidden');
+
+            if (data.success && data.audit) {
+                renderAuditResults(data.audit);
+                resultsData.classList.remove('hidden');
+            } else {
+                alert(data.error || "An error occurred during medication evaluation.");
+                placeholder.classList.remove('hidden');
+            }
+
+        } catch (err) {
+            console.error(err);
+            loading.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            alert("Failed to communicate with the safety engine. Please try again.");
+        }
+    });
+
+    // Render Pharmacological Audit Results
+    function renderAuditResults(audit) {
+        const banner = document.getElementById('safetyStatusBanner');
+        const iconContainer = document.getElementById('safetyStatusIcon');
+        const badge = document.getElementById('safetyStatusBadge');
+        const title = document.getElementById('safetyStatusTitle');
+        const summary = document.getElementById('safetyStatusSummary');
+        const targetCond = document.getElementById('safetyTargetCondition');
+
+        targetCond.textContent = `Condition: ${audit.disease_name}`;
+
+        if (audit.overall_status === 'HIGH_RISK') {
+            banner.className = 'p-5 rounded-2xl border-2 border-red-500/50 bg-red-500/10 flex items-start gap-4 shadow-sm';
+            iconContainer.className = 'w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md animate-pulse';
+            iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            badge.className = 'px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-red-600 text-white';
+            badge.textContent = 'High Risk Contraindication';
+            title.textContent = 'Critical Contraindications Identified';
+        } else if (audit.overall_status === 'CAUTION') {
+            banner.className = 'p-5 rounded-2xl border-2 border-amber-500/50 bg-amber-500/10 flex items-start gap-4 shadow-sm';
+            iconContainer.className = 'w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-md';
+            iconContainer.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            badge.className = 'px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white';
+            badge.textContent = 'Clinical Caution Advised';
+            title.textContent = 'Potential Interactions Detected';
+        } else {
+            banner.className = 'p-5 rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/10 flex items-start gap-4 shadow-sm';
+            iconContainer.className = 'w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md';
+            iconContainer.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+            badge.className = 'px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white';
+            badge.textContent = 'Pharmacologically Compatible';
+            title.textContent = 'No Major Contraindications';
+        }
+
+        summary.innerHTML = audit.executive_summary.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+
+        // Render Flagged Contraindications
+        const contraContainer = document.getElementById('flaggedContraindicationsContainer');
+        const contraList = document.getElementById('flaggedContraindicationsList');
+        if (audit.flagged_contraindications && audit.flagged_contraindications.length > 0) {
+            contraList.innerHTML = '';
+            audit.flagged_contraindications.forEach(f => {
+                const isContra = f.severity === 'CONTRAINDICATED';
+                const pillColor = isContra ? 'bg-red-600 text-white' : 'bg-amber-500 text-white';
+                const cardBorder = isContra ? 'border-red-300 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20' : 'border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20';
+
+                contraList.innerHTML += `
+                    <div class="p-4 rounded-xl border ${cardBorder} shadow-sm space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${pillColor}">
+                                    ${f.severity}
+                                </span>
+                                <h5 class="text-sm font-black text-premium-900 dark:text-white">${f.med_name}</h5>
+                                <span class="text-[10px] text-premium-400">(${f.med_brand})</span>
+                            </div>
+                        </div>
+                        <div class="text-xs font-bold text-red-700 dark:text-red-300">${f.title}</div>
+                        <p class="text-xs text-premium-600 dark:text-premium-300 leading-relaxed font-medium">
+                            <b>Mechanism:</b> ${f.mechanism}
+                        </p>
+                        <div class="p-2.5 rounded-lg bg-white/70 dark:bg-premium-800/80 border border-premium-200/60 dark:border-premium-700 text-xs text-premium-700 dark:text-premium-200">
+                            <span class="font-bold text-accent-indigo dark:text-blue-400"><i class="fa-solid fa-lightbulb"></i> Safe Alternative:</span> ${f.safe_alternatives}
+                        </div>
+                    </div>
+                `;
+            });
+            contraContainer.classList.remove('hidden');
+        } else {
+            contraContainer.classList.add('hidden');
+        }
+
+        // Render Dietary Warnings
+        const dietaryContainer = document.getElementById('dietaryWarningsContainer');
+        const dietaryList = document.getElementById('dietaryWarningsList');
+        if (audit.flagged_dietary_warnings && audit.flagged_dietary_warnings.length > 0) {
+            dietaryList.innerHTML = '';
+            audit.flagged_dietary_warnings.forEach(d => {
+                dietaryList.innerHTML += `
+                    <div class="p-3.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 space-y-1">
+                        <div class="flex items-center justify-between text-xs font-black text-amber-800 dark:text-amber-200">
+                            <span><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i> ${d.dietary_item}</span>
+                            <span class="text-[10px] text-premium-500 font-mono">Affects: ${d.drug_names.join(', ')}</span>
+                        </div>
+                        <p class="text-xs text-premium-600 dark:text-premium-300 leading-relaxed font-medium">${d.mechanism}</p>
+                        <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300"><i class="fa-solid fa-utensils text-[10px] mr-1"></i> ${d.action}</div>
+                    </div>
+                `;
+            });
+            dietaryContainer.classList.remove('hidden');
+        } else {
+            dietaryContainer.classList.add('hidden');
+        }
+
+        // Render Safe Medications
+        const safeList = document.getElementById('safeMedicationsList');
+        safeList.innerHTML = '';
+        if (audit.safe_medications && audit.safe_medications.length > 0) {
+            audit.safe_medications.forEach(m => {
+                safeList.innerHTML += `
+                    <span class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-check text-[10px]"></i> ${m.name}
+                    </span>
+                `;
+            });
+        } else {
+            safeList.innerHTML = '<span class="text-xs text-premium-400 italic">None of the selected medications are free of warnings.</span>';
+        }
+    }
+});
+</script>
+{% endblock extra_js %}
