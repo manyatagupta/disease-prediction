@@ -18,6 +18,7 @@ from reportlab.pdfgen import canvas
 
 from .models import Disease, PredictionHistory
 from .services import make_prediction, PredictionError
+from .medication_safety import evaluate_medication_safety
 
 
 class NumberedCanvas(canvas.Canvas):
@@ -763,9 +764,55 @@ def generate_prediction_pdf(history_item, request_user=None):
         story.append(Spacer(1, 10))
 
     # ---------------------------------------------------------
-    # 8. PATIENT GUIDANCE & CONSULTATION CHECKLIST
+    # 8. PHARMACOLOGICAL SAFETY & CONTRAINDICATION ADVISORY
     # ---------------------------------------------------------
-    checklist_title = Paragraph("5. PROVIDER CONSULTATION CHECKLIST", styles['section_title'])
+    med_audit = evaluate_medication_safety(
+        predicted_disease,
+        ['ibuprofen', 'aspirin', 'naproxen', 'pseudoephedrine', 'propranolol', 'prednisone', 'acetaminophen']
+    )
+    if med_audit and med_audit.get('flagged_contraindications'):
+        story.append(Paragraph("5. PHARMACOLOGICAL SAFETY & CONTRAINDICATION ADVISORY", styles['section_title']))
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=5, spaceBefore=2))
+
+        med_table_data = [
+            [
+                Paragraph("<b>Medication Class</b>", styles['table_header']),
+                Paragraph("<b>Contraindication / Adverse Hazard</b>", styles['table_header']),
+                Paragraph("<b>Recommended Safe Alternative</b>", styles['table_header']),
+            ]
+        ]
+
+        for flag in med_audit.get('flagged_contraindications', [])[:4]:
+            med_name_str = f"<b>{flag['med_name']}</b><br/><font color='#dc2626' size='7'><b>{flag['severity']}</b></font>"
+            hazard_str = f"<b>{flag['title']}</b><br/>{flag['mechanism']}"
+            alt_str = flag['safe_alternatives']
+
+            med_table_data.append([
+                Paragraph(med_name_str, styles['table_cell']),
+                Paragraph(hazard_str, styles['table_cell']),
+                Paragraph(alt_str, styles['table_cell']),
+            ])
+
+        med_table = Table(med_table_data, colWidths=[printable_width * 0.25, printable_width * 0.45, printable_width * 0.30])
+        med_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#dc2626')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#fef2f2'), colors.HexColor('#ffffff')]),
+            ('TOPPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+        ]))
+
+        story.append(med_table)
+        story.append(Spacer(1, 10))
+
+    # ---------------------------------------------------------
+    # 9. PATIENT GUIDANCE & CONSULTATION CHECKLIST
+    # ---------------------------------------------------------
+    checklist_title = Paragraph("6. PROVIDER CONSULTATION CHECKLIST", styles['section_title'])
     checklist_items = [
         "Present this diagnostic summary to your examining physician.",
         "Disclose symptom duration, changes in severity, and triggers.",
