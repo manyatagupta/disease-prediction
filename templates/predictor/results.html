@@ -334,6 +334,82 @@
                     </div>
                 </div>
 
+                {% if med_safety_advisory %}
+                <!-- Pharmacological Safety & Contraindication Advisory -->
+                <div class="mt-8 p-8 rounded-[2rem] bg-white/70 dark:bg-premium-800/60 border border-premium-200/50 dark:border-premium-700/50 shadow-sm backdrop-blur-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-premium-200/50 dark:border-premium-700/50">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-accent-pink/10 text-accent-pink flex items-center justify-center text-2xl font-black shadow-sm">
+                                <i class="fa-solid fa-pills"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider {% if med_safety_advisory.overall_status == 'HIGH_RISK' %}bg-red-600 text-white{% elif med_safety_advisory.overall_status == 'CAUTION' %}bg-amber-500 text-white{% else %}bg-emerald-600 text-white{% endif %}">
+                                        {{ med_safety_advisory.overall_status|cut:"_" }}
+                                    </span>
+                                    <span class="text-xs font-bold text-premium-500">Pharmacological Contraindication Advisory</span>
+                                </div>
+                                <h3 class="text-xl font-black text-premium-900 dark:text-white tracking-tight">Medication Warnings for {{ predicted_disease }}</h3>
+                            </div>
+                        </div>
+                        <a href="{% url 'predictor:medication_safety' %}?disease={{ predicted_disease|urlencode }}" class="px-4 py-2 rounded-xl bg-accent-pink/10 hover:bg-accent-pink/20 text-accent-pink dark:text-pink-300 text-xs font-bold transition-all border border-accent-pink/20 flex items-center gap-2 self-start sm:self-auto">
+                            <span>Audit Custom Prescription</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    {% if med_safety_advisory.flagged_contraindications %}
+                    <div class="space-y-3 mb-6">
+                        <h4 class="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> High-Risk Drug Classes to Avoid
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {% for flag in med_safety_advisory.flagged_contraindications %}
+                            <div class="p-4 rounded-xl border {% if flag.severity == 'CONTRAINDICATED' %}border-red-300 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20{% else %}border-amber-300 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20{% endif %} shadow-sm space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-premium-900 dark:text-white">{{ flag.med_name }}</span>
+                                    <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider {% if flag.severity == 'CONTRAINDICATED' %}bg-red-600 text-white{% else %}bg-amber-500 text-white{% endif %}">
+                                        {{ flag.severity }}
+                                    </span>
+                                </div>
+                                <div class="text-xs font-bold text-red-700 dark:text-red-300">{{ flag.title }}</div>
+                                <p class="text-xs text-premium-600 dark:text-premium-300 leading-relaxed">{{ flag.mechanism }}</p>
+                                <div class="p-2.5 rounded-lg bg-white/70 dark:bg-premium-800/80 border border-premium-200/60 dark:border-premium-700 text-xs text-premium-700 dark:text-premium-200">
+                                    <span class="font-bold text-accent-indigo dark:text-blue-400"><i class="fa-solid fa-lightbulb"></i> Alternative:</span> {{ flag.safe_alternatives }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>No severe OTC drug contraindications detected for {{ predicted_disease }}. Review all new prescriptions with your healthcare provider.</span>
+                    </div>
+                    {% endif %}
+
+                    {% if med_safety_advisory.flagged_dietary_warnings %}
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-utensils"></i> Associated Food & Dietary Cautions
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {% for diet in med_safety_advisory.flagged_dietary_warnings %}
+                            <div class="p-3.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 text-xs space-y-1">
+                                <div class="font-bold text-amber-800 dark:text-amber-200 flex items-center justify-between">
+                                    <span>{{ diet.dietary_item }}</span>
+                                    <span class="text-[10px] text-premium-400">Affects: {{ diet.drug_names|join:", " }}</span>
+                                </div>
+                                <p class="text-premium-600 dark:text-premium-300 leading-relaxed">{{ diet.mechanism }}</p>
+                                <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300">{{ diet.action }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
                 {% if prediction_id %}
                 <!-- Feedback Section -->
                 <div class="mt-8 p-8 rounded-[2rem] bg-white/70 dark:bg-premium-800/60 border border-premium-200/50 dark:border-premium-700/50 shadow-sm text-center backdrop-blur-md">
