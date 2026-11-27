@@ -18,6 +18,7 @@ from django.db.models import Count, Avg, Q
 from django.http import JsonResponse, HttpResponse
 from .pdf_generator import generate_prediction_pdf
 from .symptom_categories import get_categorized_symptoms_data
+from .medication_safety import MEDICATION_CATALOG, evaluate_medication_safety
 
 def home_view(request):
     return render(request, 'predictor/home.html')
@@ -186,6 +187,10 @@ def checker_view(request):
             )
             prediction_id = history_obj.id
             
+        # Pharmacological safety advisory for predicted condition
+        common_screening_drugs = ['ibuprofen', 'aspirin', 'naproxen', 'pseudoephedrine', 'propranolol', 'prednisone', 'acetaminophen', 'lisinopril', 'metformin']
+        med_safety_advisory = evaluate_medication_safety(results['predicted_disease'], common_screening_drugs)
+
         context = {
             'predicted_disease': results['predicted_disease'],
             'confidence_score': results['confidence_score'],
@@ -196,6 +201,7 @@ def checker_view(request):
             'selected_symptoms': selected_symptoms,
             'top_3': results['top_3'],
             'differential_matrix': results.get('differential_matrix'),
+            'med_safety_advisory': med_safety_advisory,
             'key_symptoms': results['key_symptoms'],
             'prediction_id': prediction_id,
             'is_emergency': results.get('is_emergency', False),
@@ -225,6 +231,7 @@ def checker_view(request):
                 'chart_data': json_lib.loads(results['chart_data']),
                 'top_3': results['top_3'],
                 'differential_matrix': results.get('differential_matrix'),
+                'med_safety_advisory': med_safety_advisory,
                 'key_symptoms': results['key_symptoms'],
                 'is_emergency': results.get('is_emergency', False),
                 'emergency_level': results.get('emergency_level', 'STANDARD'),
@@ -316,3 +323,45 @@ def export_history_csv(request):
         ])
 
     return response
+
+
+def medication_safety_view(request):
+    """
+    Renders the Medication Safety & Contraindication Advisory suite.
+    Accepts GET (view suite) and POST (AJAX safety audit).
+    Supports ?disease=<condition_name> to pre-populate condition from history or checker.
+    """
+    if request.method == 'POST' and request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        import json as json_lib
+        try:
+            body = json_lib.loads(request.body)
+            disease_name = body.get('disease_name', '').strip()
+            medications = body.get('medications', [])
+            
+            if not disease_name:
+                return JsonResponse({'success': False, 'error': 'Please specify a medical condition to check against.'})
+            if not medications:
+                return JsonResponse({'success': False, 'error': 'Please select at least one medication to evaluate.'})
+                
+            audit_result = evaluate_medication_safety(disease_name, medications)
+            return JsonResponse({'success': True, 'audit': audit_result})
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)}, status=400)
+
+    # Initial condition from query param or user's latest prediction
+    initial_disease = request.GET.get('disease', '').strip()
+    if not initial_disease and request.user.is_authenticated:
+        latest = PredictionHistory.objects.filter(user=request.user).order_by('-date').first()
+        if latest:
+            initial_disease = latest.predicted_disease
+
+    # Available diseases for dropdown/autocomplete
+    available_diseases = list(Disease.objects.all().order_by('name').values_list('name', flat=True)[:150])
+
+    context = {
+        'medication_catalog': MEDICATION_CATALOG,
+        'initial_disease': initial_disease,
+        'available_diseases': available_diseases
+    }
+    return render(request, 'predictor/medication_safety.html', context)
+

@@ -15,4 +15,5 @@ urlpatterns = [
     path('submit-feedback/', views.submit_feedback, name='submit_feedback'),
     path('report/<int:prediction_id>/pdf/', views.download_report_pdf, name='download_report'),
     path('history/export/csv/', views.export_history_csv, name='export_history_csv'),
+    path('medication-safety/', views.medication_safety_view, name='medication_safety'),
 ]
