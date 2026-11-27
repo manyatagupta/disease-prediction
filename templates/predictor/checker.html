@@ -378,6 +378,33 @@
                             </div>
                         </div>
 
+                        <!-- Medication Safety & Contraindication Advisory Widget -->
+                        <div id="medSafetyAdvisoryWidget" class="hidden p-5 rounded-2xl bg-white/60 dark:bg-premium-800/40 border border-premium-200/50 dark:border-premium-700/50 shadow-sm backdrop-blur-md space-y-3">
+                            <div class="flex items-center justify-between pb-2.5 border-b border-premium-100 dark:border-premium-700/60">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-accent-pink/10 text-accent-pink flex items-center justify-center text-xs font-black">
+                                        <i class="fa-solid fa-pills"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="text-xs font-black uppercase tracking-wider text-premium-900 dark:text-white">Pharmacological Safety Advisory</h4>
+                                        <span class="text-[10px] text-premium-400">Drug contraindication audit for <span id="medSafetyConditionName" class="font-bold text-accent-pink"></span></span>
+                                    </div>
+                                </div>
+                                <a id="medSafetyFullLink" href="{% url 'predictor:medication_safety' %}" class="text-[11px] font-bold text-accent-pink hover:underline flex items-center gap-1">
+                                    Full Audit Suite <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                                </a>
+                            </div>
+
+                            <!-- Warning Flags List -->
+                            <div id="medSafetyFlagsList" class="space-y-2">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <p class="text-[10px] text-premium-400 italic">
+                                *Always disclose all prescription and over-the-counter medications to your attending physician before starting new drug regimens.
+                            </p>
+                        </div>
+
                         <!-- Actions Bar (PDF, Diet, AI) -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                             <button id="downloadPdfBtn" class="w-full p-4 rounded-xl bg-white dark:bg-premium-800 hover:bg-premium-50 dark:hover:bg-premium-700 border border-premium-200 dark:border-premium-600 flex flex-col items-center justify-center gap-2 text-premium-800 dark:text-white font-bold text-xs shadow-sm transition-all hover:scale-105 group">
@@ -926,6 +953,50 @@ document.addEventListener("DOMContentLoaded", function() {
                         }
                     }
                 });
+
+                // Populate Medication Safety Advisory Widget
+                const medWidget = document.getElementById('medSafetyAdvisoryWidget');
+                const medCondName = document.getElementById('medSafetyConditionName');
+                const medLink = document.getElementById('medSafetyFullLink');
+                const medFlagsList = document.getElementById('medSafetyFlagsList');
+
+                if (medWidget && data.med_safety_advisory) {
+                    const adv = data.med_safety_advisory;
+                    medCondName.textContent = data.predicted_disease;
+                    medLink.href = `/medication-safety/?disease=${encodeURIComponent(data.predicted_disease)}`;
+
+                    if (adv.flagged_contraindications && adv.flagged_contraindications.length > 0) {
+                        medFlagsList.innerHTML = '';
+                        adv.flagged_contraindications.slice(0, 3).forEach(f => {
+                            const isContra = f.severity === 'CONTRAINDICATED';
+                            const badgeBg = isContra ? 'bg-red-600 text-white' : 'bg-amber-500 text-white';
+                            medFlagsList.innerHTML += `
+                                <div class="p-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 text-xs flex flex-col gap-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-1.5 font-bold text-premium-900 dark:text-white">
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${badgeBg}">${f.severity}</span>
+                                            <span>${f.med_name}</span>
+                                        </div>
+                                        <span class="text-[10px] text-red-600 dark:text-red-400 font-semibold truncate max-w-[200px]">${f.title}</span>
+                                    </div>
+                                    <div class="text-[11px] text-premium-600 dark:text-premium-300">
+                                        <b>Safe Alternative:</b> ${f.safe_alternatives}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        medFlagsList.innerHTML = `
+                            <div class="p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2 font-medium">
+                                <i class="fa-solid fa-shield-check text-emerald-600 text-sm"></i>
+                                <span>No standard OTC contraindication hazards flagged for this condition profile.</span>
+                            </div>
+                        `;
+                    }
+                    medWidget.classList.remove('hidden');
+                } else if (medWidget) {
+                    medWidget.classList.add('hidden');
+                }
 
                 // Add PDF Download Listener
                 const downloadPdfBtn = document.getElementById('downloadPdfBtn');
