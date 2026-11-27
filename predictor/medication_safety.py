@@ -415,3 +415,101 @@ DIETARY_INTERACTIONS = [
 ]
 
 
+def evaluate_medication_safety(disease_name, selected_med_ids, current_symptoms=None):
+    """
+    Evaluates patient medications against the diagnosed/suspected condition.
+    Returns:
+      - overall_status: 'HIGH_RISK' | 'CAUTION' | 'SAFE'
+      - flagged_contraindications: list of detected condition-drug warnings
+      - flagged_dietary_warnings: list of detected food/drug interactions
+      - safe_medications: list of medications with no severe flags
+      - executive_summary: clinical guidance summary
+      - total_checked: count of medications evaluated
+    """
+    disease_lower = (disease_name or '').lower().strip()
+    selected_med_ids = [str(m).lower().strip() for m in (selected_med_ids or [])]
+
+    # Map ID to med object
+    catalog_map = {m['id']: m for m in MEDICATION_CATALOG}
+    
+    flagged_contraindications = []
+    flagged_dietary_warnings = []
+    has_contraindication = False
+    has_caution = False
+
+    # Check each drug against contraindication rules for the given disease
+    for rule in CONTRAINDICATION_RULES:
+        # Check if rule matches the disease
+        matches_disease = any(kw in disease_lower for kw in rule['disease_keywords'])
+        if not matches_disease:
+            continue
+
+        # Check which of the user's medications trigger this rule
+        for med_id in selected_med_ids:
+            if med_id in rule['contraindicated_drugs']:
+                med_obj = catalog_map.get(med_id, {'name': med_id.title(), 'brand': ''})
+                flagged_contraindications.append({
+                    'med_id': med_id,
+                    'med_name': med_obj['name'],
+                    'med_brand': med_obj.get('brand', ''),
+                    'severity': rule['severity'],
+                    'title': rule['title'],
+                    'mechanism': rule['mechanism'],
+                    'safe_alternatives': rule['safe_alternatives'],
+                    'clinical_action': rule['clinical_action']
+                })
+                if rule['severity'] == 'CONTRAINDICATED':
+                    has_contraindication = True
+                else:
+                    has_caution = True
+
+    # Check Dietary Interactions
+    for d_rule in DIETARY_INTERACTIONS:
+        intersecting_drugs = [med_id for med_id in selected_med_ids if med_id in d_rule['drug_ids']]
+        if intersecting_drugs:
+            drug_names = [catalog_map.get(did, {}).get('name', did.title()) for did in intersecting_drugs]
+            flagged_dietary_warnings.append({
+                'dietary_item': d_rule['dietary_item'],
+                'drug_names': drug_names,
+                'mechanism': d_rule['mechanism'],
+                'action': d_rule['action']
+            })
+
+    # Identify safe medications
+    flagged_ids = {f['med_id'] for f in flagged_contraindications}
+    safe_medications = [
+        catalog_map[m] for m in selected_med_ids
+        if m in catalog_map and m not in flagged_ids
+    ]
+
+    # Compute overall status
+    if has_contraindication:
+        overall_status = 'HIGH_RISK'
+        summary = (
+            f"CRITICAL SAFETY WARNING: High-risk pharmacological contraindications detected for **{disease_name}**. "
+            f"One or more of your active medications may cause adverse clinical exacerbations or mucosal/vascular injury. "
+            f"Review flagged medications with your physician immediately."
+        )
+    elif has_caution:
+        overall_status = 'CAUTION'
+        summary = (
+            f"CLINICAL CAUTION ADVISED: Potential drug-condition interactions identified with **{disease_name}**. "
+            f"Close monitoring of vital signs, blood chemistry, or dosage titration is recommended."
+        )
+    else:
+        overall_status = 'SAFE'
+        summary = (
+            f"No direct contraindications detected between your selected medications and **{disease_name}**. "
+            f"Always follow your healthcare provider's prescribed dosing regimen."
+        )
+
+    return {
+        'disease_name': disease_name,
+        'overall_status': overall_status,
+        'flagged_contraindications': flagged_contraindications,
+        'flagged_dietary_warnings': flagged_dietary_warnings,
+        'safe_medications': safe_medications,
+        'executive_summary': summary,
+        'total_checked': len(selected_med_ids),
+        'flagged_count': len(flagged_contraindications)
+    }
